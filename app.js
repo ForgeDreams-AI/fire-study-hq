@@ -1655,14 +1655,12 @@ function renderCallScore(root) {
   // the run stays set (marked scored) until the user leaves this screen
 }
 /* ============================================================
-   SCENARIOS + BIRD DOGGING — On Scene Report scenarios,
-   Gallardo bird-dogging reps (aerial map → arrival view).
-   No grading: every pick is just logged. Scenario runs walk the
-   deck's model in order (factors → risk → strategy → tactical
-   priorities → on-scene report → continuation → initial 3 & 1 →
-   benchmarks) and end in a debrief beside the authored model
-   report. Bird dogging is portable-to-command radio practice.
-   No scores, no pass/fail, no right/wrong marks anywhere.
+   SCENARIOS + BIRD DOGGING — booter/probation simple
+   (Anthony, Dec 13, 2026). Every scene/rep is 3 beats:
+   1. What do you see  2. Where is it  3. What are you gonna
+   do / what do you need from the truck. No grading, just
+   options; debrief is his 3 answers vs the model report in
+   the same 3 parts. Reports only, no small talk.
    ============================================================ */
 function startScenRun(i) {
   state.scenRun = { scen: i, pos: 0, log: [], reported: false };
@@ -1674,77 +1672,34 @@ function startScenRun(i) {
 function endScenRun() { state.scenRun = null; state.birdRun = null; render(); window.scrollTo(0, 0); }
 function scenLog(run, label, pick) { run.log.push({ label: label, pick: pick }); }
 
-var RISK_OPTS = [
-  'Risk a lot — to protect savable lives',
-  'Risk a little — to protect savable property',
-  'Risk nothing — lives or property here are not savable',
-  'Risk a lot — to protect savable property'
-];
-var STRATEGY_OPTS = [
-  'Offensive — crews go in and attack from inside',
-  'Defensive — no interior commitment, streams from outside',
-  'Offensive now, ready to go defensive if conditions change'
-];
-var PRIORITY_OPTS = [
-  'Life Safety → Incident Stabilization → Property Conservation',
-  'Incident Stabilization → Life Safety → Property Conservation',
-  'Property Conservation → Life Safety → Incident Stabilization',
-  'Life Safety → Property Conservation → Incident Stabilization'
-];
-var ARRIVAL_OPTS = [
-  'Size it up from the street, give the on-scene report, then commit crews',
-  'Go straight in without a report',
-  'Wait in the street for the chief before doing anything',
-  'Return the balance of the assignment on arrival'
-];
+var BEAT_SEE = 'What do you see';
+var BEAT_WHERE = 'Where is it';
+var BEAT_DO = 'What are you gonna do / what do you need from the truck';
 
-/* Beats for one scenario, in the deck's model order. */
+/* 3 beats: see it, where it is, do/need. */
 function scenSteps(sc) {
   return [
-    { label: 'Arrival', q: 'You pull up first on Engine 13. What is your first move?', opts: ARRIVAL_OPTS },
-    { label: 'Building factor', q: 'Fireground factors — Building: construction, condition, attic characteristics. What do you see?', opts: sc.building, cat: 'sizeup' },
-    { label: 'Fire factor', q: 'Fireground factors — Fire: size, location, direction of travel. What do you see?', opts: sc.fire, cat: 'sizeup' },
-    { label: 'Life Hazard factor', q: 'Fireground factors — Life Hazard: number of occupants, location in relation to the fire, time effect on victims. What is the life hazard?', opts: sc.life, cat: 'sizeup' },
-    { label: 'Risk profile', q: 'Risk management profile. What are you risking, and for what?', opts: RISK_OPTS },
-    { label: 'Strategy', q: 'Establish command, determine strategy. Which strategy?', opts: STRATEGY_OPTS },
-    { label: 'Tactical priorities', q: 'Your incident action plan achieves the tactical priorities in what order?', opts: PRIORITY_OPTS },
-    { label: 'Report — building/area', q: 'On-scene report builder. After clearing the alarm and giving your unit designation on scene, describe the building/area:', opts: sc.report.area },
-    { label: 'Report — occupancy', q: 'Occupancy: size (large, medium, small) and height (assumed 1 story unless reported otherwise):', opts: sc.report.occupancy },
-    { label: 'Report — obvious problem', q: 'Obvious problem/conditions:', opts: sc.report.problem },
-    { label: 'Report — action taken', q: 'Action taken:', opts: sc.report.action },
-    { label: 'Report — strategy declaration', q: 'Declaration of strategy:', opts: STRATEGY_OPTS },
-    { label: 'Report — command', q: 'Command confirmation with name:', opts: sc.report.command },
-    { label: 'Continuation — safety concerns', q: 'Continuation report. Any immediate safety concerns?', opts: sc.continuation.safety },
-    { label: 'Continuation — accountability', q: 'Accountability started — announce the initial accountability location:', opts: sc.continuation.accountability },
-    { label: 'Continuation — resources', q: 'Disposition of resources — hold, add, or return?', opts: sc.continuation.resources },
-    { label: 'Continuation — IRIC', q: 'IRIC:', opts: sc.continuation.iric },
-    { label: 'Initial 3 & 1', q: 'Deploy your initial 3 & 1 from the fast-attack position to address the IAP and tactical priorities:', opts: sc.assign31, cat: 'unit' },
-    { label: 'Benchmark — All Clear', q: 'Benchmark update: Search and Rescue = All Clear. Give the update:', opts: sc.benchmarks.allClear },
-    { label: 'Benchmark — Fire Control', q: 'Benchmark update: Fire Under Control = Fire Control. Give the update:', opts: sc.benchmarks.fireControl },
-    { label: 'Benchmark — Loss Stopped', q: 'Benchmark update: Loss Stopped = Loss Stopped. Give the update:', opts: sc.benchmarks.lossStopped }
+    { label: BEAT_SEE, opts: sc.fire },
+    { label: BEAT_WHERE, opts: sc.booter.where },
+    { label: BEAT_DO, opts: sc.booter.doNeed }
+  ];
+}
+function modelBlocks(sc) {
+  return [
+    { h: BEAT_SEE, t: sc.booter.model.see },
+    { h: BEAT_WHERE, t: sc.booter.model.where },
+    { h: BEAT_DO, t: sc.booter.model.doNeed }
   ];
 }
 
 function modelCard() {
   var card = el('div', 'card model-card');
-  card.innerHTML = '<h3>The Model</h3>'
-    + '<h4>Fire Ground Factors</h4>'
-    + '<p>Building \u00b7 Fire \u00b7 Occupancy \u00b7 Life Hazard \u00b7 Arrangement \u00b7 Resources</p>'
-    + '<h4>Initial Radio Report</h4>'
+  card.innerHTML = '<h3>The Report</h3>'
     + '<ol class="model-list">'
-    + '<li>Clear alarm</li>'
-    + '<li>Unit / on scene</li>'
-    + '<li>Building / area</li>'
-    + '<li>Occupancy \u2014 size, height</li>'
-    + '<li>Obvious problem \u2014 nothing showing \u00b7 smoke showing \u00b7 working fire \u00b7 fully involved</li>'
-    + '<li>Action taken</li>'
-    + '<li>Strategy \u2014 offensive / defensive</li>'
-    + '<li>Command + name</li>'
-    + '</ol>'
-    + '<h4>Continuation</h4>'
-    + '<p>Safety \u00b7 Accountability \u00b7 Resources (hold / add / return) \u00b7 IRIC</p>'
-    + '<h4>Benchmarks</h4>'
-    + '<p>All Clear \u00b7 Fire Control \u00b7 Loss Stopped</p>';
+    + '<li>What do you see \u2014 nothing showing \u00b7 smoke showing \u00b7 working fire \u00b7 fully involved</li>'
+    + '<li>Where is it</li>'
+    + '<li>What are you gonna do / what do you need from the truck</li>'
+    + '</ol>';
   return card;
 }
 
@@ -1921,12 +1876,8 @@ function renderScenarioReport(root) {
   img.alt = sc.imageAlt;
   root.appendChild(img);
   debriefGrid(root, 'Yours',
-    run.log.map(function (e) { return e.label + ' — ' + e.pick; }),
-    'Model',
-    [
-      { h: 'On-scene report', t: sc.modelReport },
-      { h: 'Continuation', t: sc.modelContinuation }
-    ]);
+    run.log.map(function (e) { return e.label + ' \u2014 ' + e.pick; }),
+    'Model', modelBlocks(sc));
   debriefCta(root, function () { startScenRun(run.scen); });
 }
 
@@ -1938,42 +1889,11 @@ function startBirdRun(i) {
   render();
   window.scrollTo(0, 0);
 }
-var BIRD_KIND_OPTS = [
-  'Nothing showing — going in to look inside',
-  'Smoke showing',
-  'Working fire',
-  'Fully involved'
-];
-var BIRD_HOSE_OPTS = [
-  '1¾-inch line',
-  '2-inch line',
-  'Extended lay (1¾-inch)',
-  'Water spray can — contents fire / nothing showing, go in with the can, then check for extension'
-];
 function birdSteps(sc) {
   return [
-    { label: 'Truck position', q: 'Where do you want the truck? Tap a position on the ' + (sc.maps ? 'aerial.' : 'lot.'), map: true },
-    { label: 'What kind of fire?', q: 'You are portable to Command. Give the first report — what kind of fire is it?', opts: BIRD_KIND_OPTS },
-    { label: 'Hose', q: 'What hose are you taking?', opts: BIRD_HOSE_OPTS },
-    { label: 'Primary all clear', q: 'Radio update — primary search:', opts: [
-      'Command, Engine 13 portable: primary all clear in ' + sc.area + '.',
-      'Command, Engine 13 portable: still searching ' + sc.area + '.',
-      'Command, Engine 13 portable: primary all clear, starting secondary.',
-      'Command, Engine 13 portable: victim found, removing now.'
-    ] },
-    { label: 'Fire control', q: 'Radio update — fire control:', opts: [
-      'Command, Engine 13 portable: fire control — main body knocked down.',
-      'Command, Engine 13 portable: still working on knockdown.',
-      'Command, Engine 13 portable: fire control, checking for extension.',
-      'Command, Engine 13 portable: loss stopped.'
-    ] },
-    { label: 'Extension', q: 'Where are you checking for extension?', opts: sc.extension },
-    { label: 'Loss stopped', q: 'Radio update — loss stopped:', opts: [
-      'Command, Engine 13 portable: loss stopped — extension checked, overhaul underway.',
-      'Command, Engine 13 portable: loss stopped.',
-      'Command, Engine 13 portable: still overhauling, loss not stopped yet.',
-      'Command, Engine 13 portable: fire control.'
-    ] }
+    { label: BEAT_SEE, opts: sc.booter.see },
+    { label: BEAT_WHERE + ' \u2014 where do you want the truck?', map: true },
+    { label: BEAT_DO, opts: sc.booter.doNeed }
   ];
 }
 
@@ -2084,8 +2004,7 @@ function renderBirdReport(root) {
   root.appendChild(img);
   debriefGrid(root, 'Yours',
     run.log.map(function (e) { return e.label + ' — ' + e.pick; }),
-    'Model',
-    sc.modelTraffic.map(function (t) { return { t: t }; }));
+    'Model', modelBlocks(sc));
   debriefCta(root, function () { startBirdRun(run.scen); });
 }
 function scopeLabel(sc) {

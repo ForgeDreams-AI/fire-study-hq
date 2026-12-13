@@ -331,3 +331,62 @@ var BIRD_DOGGING = [
     ]
   }
 ];
+
+/* Booter/probation — 3 beats only (Anthony, Dec 13, 2026):
+   1. What do you see  2. Where is it (aerial map — where do you
+   want the truck / stay; dots = hydrants)  3. What are you gonna
+   do / what do you need from the truck. Debrief model is the
+   same 3 parts; radio updates fold into part 3. */
+var BIRD_BOOTER = {
+  'gallardo-romeros': {
+    see: ['Nothing showing — going in to look inside', 'Smoke showing over the roof', 'Working fire, flame out the doors', 'Fully involved'],
+    doNeed: ['Water spray can in to find it, then check for extension', '1¾-inch line in the front door', '2-inch line in the drive-thru lane', 'Extended lay (1¾-inch) around the lot'],
+    model: { see: 'Nothing showing — small 1-story restaurant, no smoke, no flame.', where: 'Truck in the lot on the A side, off Van Buren, clear of the drive-thru lane.', doNeed: 'Going in with the water spray can to find it. Primary all clear, fire control — nothing found burning, check kitchen and roof space over it for extension, loss stopped.' }
+  },
+  'gallardo-macayos': {
+    see: ['Nothing showing', 'Smoke showing — light smoke above the roof, no flame', 'Working fire, flame out the patio', 'Fully involved'],
+    doNeed: ['1¾-inch line in the main entrance', 'Water spray can only', '2-inch line to the loading dock', 'Extended lay (1¾-inch) across the lot'],
+    model: { see: 'Smoke showing — light smoke above the roof of a 1-story restaurant, no flame visible.', where: 'Truck in the east lot, A side at the main entrance.', doNeed: '1¾-inch line in the main entrance. Primary all clear, fire control, check roof space over the raised center and toward the loading dock for extension, loss stopped.' }
+  },
+  'gallardo-phoenix-marketplace': {
+    see: ['Nothing showing', 'Smoke showing — faint wisps above the roofline, no flame', 'Working fire, flame out the entrance', 'Fully involved'],
+    doNeed: ['Extended lay (1¾-inch) to the main entrance — long way across the lot', 'Water spray can only', '1¾-inch line, short lay at the curb', '2-inch line to the loading docks'],
+    model: { see: 'Smoke showing — faint wisps above the roof of a large 1-story retail store, no flame visible.', where: 'Truck in the east lot, A side at the main entrance.', doNeed: 'Extended lay, 1¾-inch, to the main entrance. Primary all clear, fire control, check roof space, loading docks and trash compactor for extension, loss stopped.' }
+  },
+  'gallardo-two-story-house': {
+    see: ['Nothing showing from the front', 'Smoke showing — heavy black smoke from the rear, nothing from the front', 'Working fire, flame out the front windows', 'Fully involved'],
+    doNeed: ['1¾-inch line in the front door toward the rear — need ladders and a backup line', 'Water spray can only', '2-inch line around the side to the rear', 'Extended lay (1¾-inch) down the street'],
+    model: { see: 'Smoke showing — heavy black smoke from the rear of a large 2-story house, nothing showing from the front.', where: 'Truck on the street, A side in front of the house.', doNeed: '1¾-inch line in the front door toward the rear, ladders, backup line. Primary all clear both floors, fire control, check attic, second floor rear and both exposures for extension, loss stopped.' }
+  },
+  'gallardo-woodridge': {
+    see: ['Nothing showing from the front', 'Smoke showing — heavy black smoke boiling from behind the rear roof', 'Working fire, flame through the front roof', 'Fully involved'],
+    doNeed: ['1¾-inch line in the front door toward the rear — need ladders and a backup line', 'Water spray can only', '2-inch line through the gated side yard', 'Extended lay (1¾-inch) from Bell Rd'],
+    model: { see: 'Smoke showing — heavy black smoke from the rear of a 1-story house, nothing showing from the front.', where: 'Truck on W Woodridge Dr, A side in front — rear access off Bell Rd if needed.', doNeed: '1¾-inch line in the front door toward the rear, ladders, backup line. Primary all clear, fire control, check attic under the solar panels, rear rooms and gated side yard for extension, loss stopped.' }
+  },
+  'gallardo-sunnyside': {
+    see: ['Nothing showing', 'Smoke showing — heavy black smoke column behind the rear roof, front obscured by trees', 'Working fire, flame showing through the trees', 'Fully involved'],
+    doNeed: ['1¾-inch line in the front door toward the rear — need ladders and a backup line', 'Water spray can only', '2-inch line around through the yard', 'Extended lay (1¾-inch) down Sunnyside Ave'],
+    model: { see: 'Smoke showing — heavy black smoke from the rear of a 1-story house, front obscured by trees.', where: 'Truck on Sunnyside Ave, A side in front of the house.', doNeed: '1¾-inch line in the front door toward the rear, ladders, backup line. Primary all clear, fire control, check attic and rear rooms for extension, loss stopped.' }
+  },
+  'gallardo-four-story-complex': {
+    see: ['Nothing showing', 'Smoke showing — dark smoke across the roof and upper floors, no flame', 'Working fire, flame off the balconies', 'Fully involved'],
+    doNeed: ['Extended lay (1¾-inch) up the stairs to the upper floor — need ladders and a backup line', 'Water spray can up the stairs only', '1¾-inch line, short lay in the lot', '2-inch line into the courtyard'],
+    model: { see: 'Smoke showing — dark smoke across the roof and upper floors of a 4-story complex, no flame visible.', where: 'Truck in the south lot, A side, below the upper floors showing smoke.', doNeed: 'Extended lay, 1¾-inch, up the stairs to the upper floor, ladders, backup line. Primary all clear upper floors, fire control, check roof space, units beside and below, balcony corridors for extension, loss stopped.' }
+  },
+  'gallardo-palmaire': {
+    see: ['Nothing showing', 'Smoke showing only, no flame', 'Working fire — flame first floor, heavy black smoke, exposures both sides', 'Fully involved — whole row burning'],
+    doNeed: ['1¾-inch line in the front door of the fire unit — need ladders and a backup line', 'Water spray can only', '2-inch line from the rear lots', 'Extended lay (1¾-inch) down W Palmaire Ave'],
+    model: { see: 'Working fire — flame showing first floor of an attached 2-story unit, exposures both sides.', where: 'Truck on W Palmaire Ave, A side in front of the fire unit.', doNeed: '1¾-inch line in the front door, ladders, backup line. Primary all clear in fire unit and both attached units, fire control, check both attached units, attic over the row and rear lots for extension, loss stopped.' }
+  },
+  'onscene-fully-involved': {
+    see: ['Nothing showing', 'Smoke showing only', 'Working fire, one garage bay involved', 'Fully involved — garage bay and floor above fully flaming'],
+    doNeed: ['2-inch line from the street, protect exposures — need ladders and a backup line', 'Water spray can into the garage bay', '1¾-inch line in under the fire floor', 'Extended lay (1¾-inch) into the lot'],
+    model: { see: 'Fully involved — garage bay and the floor above it fully flaming, heavy smoke over the roof.', where: 'Truck on the street, A side, clear of the fire building.', doNeed: '2-inch line from the street, protect exposures, ladders, backup line. Primary all clear beside and above, fire control, check adjoining units, garage bays and attic for extension, loss stopped.' }
+  },
+  'onscene-parking-garage-car': {
+    see: ['Nothing showing', 'Smoke showing only, no fire found', 'Working fire — one car involved, smoke banking down', 'Fully involved — whole level burning'],
+    doNeed: ['Water spray can on the car fire, line ready behind us', '2-inch line deep into the garage', 'Extended lay (1¾-inch) up the ramp', 'Drive the truck into the smoke to the car'],
+    model: { see: 'Working fire — one car involved inside the parking garage, smoke banking down.', where: 'Truck at the front of the garage, A side — do not drive into the smoke.', doNeed: 'Water spray can on the car fire, line ready behind us. Primary all clear on this level, fire control, check cars beside it and ceiling over it for extension, loss stopped.' }
+  }
+};
+BIRD_DOGGING.forEach(function (sc) { sc.booter = BIRD_BOOTER[sc.id]; });

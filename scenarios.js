@@ -657,3 +657,71 @@ var SCENARIOS = [
     modelContinuation: 'Safety concern: extension into the hood, duct, and cockloft over the neighboring units. Accountability is started at Engine 13 in the parking lot. Hold all responding units until the kitchen and cockloft are checked. IRIC is in place.'
   }
 ];
+
+/* Booter/probation — 3 beats only (Anthony, Dec 13, 2026):
+   1. What do you see (sc.fire)  2. Where is it  3. What are you
+   gonna do / what do you need from the truck. Debrief model is
+   the same 3 parts; benchmarks fold into part 3. */
+var SCEN_BOOTER = {
+  'house-roof': {
+    where: ['Upper level — roof/attic, top of the house', 'Garage only', 'Basement', 'The pickup in the driveway'],
+    doNeed: ['1¾-inch line in, search — need ladders to the roof/attic and a backup line', 'Water can only, then check for extension', 'Defensive streams from the street, no search', 'Hold in the street for more units'],
+    model: { see: 'Working fire — flame through the roof, heavy black smoke.', where: 'Upper level, roof/attic of a large 2-story house.', doNeed: 'Attack with a 1¾-inch line, search, ladders to the roof/attic, backup line. Primary all clear, fire control, check attic and rooms below for extension, loss stopped.' }
+  },
+  'apartment': {
+    where: ['First-floor unit/patio, extending to the second floor above', 'Roof only, no unit involved', 'Parking lot', 'Every unit in the building'],
+    doNeed: ['1¾-inch line into the fire unit, search fire unit and unit above — need ladders and a backup line', 'Water can only from the patio', 'Defensive only, no entry into any unit', 'Return the balance, one engine has it'],
+    model: { see: 'Working fire — flame out of the first floor, licking up past the second-floor window, black smoke at the roofline.', where: 'First-floor unit, extending to the unit above and toward the attic.', doNeed: 'Attack with a 1¾-inch line, search the fire unit and the unit above, ladders and backup line. Primary all clear, fire control, check unit above and common attic for extension, loss stopped.' }
+  },
+  'highrise': {
+    where: ['Upper floors, upper-left side — fire floor unknown', 'Ground-floor restaurant', 'Parking areas in front', 'Whole building, every floor'],
+    doNeed: ['Crews up to find the fire floor, search/evacuate above — need ladders, backup line, more units', 'Attack from the street with a handline', 'Water can up the stairs, no line', 'Wait at the curb for the chief'],
+    model: { see: 'Smoke showing — heavy black smoke from the upper floors, no flame visible.', where: 'Upper-left floors of a large high-rise; fire floor unknown until crews get up there.', doNeed: 'Crews up to locate the fire floor, search/evacuation above, backup line, add units. Primary all clear, fire control, check floors above for extension, loss stopped.' }
+  },
+  'strip-mall': {
+    where: ['Center storefront, through the roof above it', 'Dumpster out back', 'Every storefront in the mall', 'Cars in front of the shops'],
+    doNeed: ['2-inch line into the fire unit, check both neighboring shops — need ladders to the roof/cockloft and a backup line', 'Water can only', 'Defensive streams from the lot, no entry', 'Hold in the parking lot'],
+    model: { see: 'Working fire — heavy black smoke boiling out of a center storefront and through the roof.', where: 'Center unit of a 1-story strip mall, cockloft over all units.', doNeed: 'Attack with a 2-inch line, check both neighboring shops, ladders to the roof/cockloft, backup line. Primary all clear, fire control, check cockloft and exposures for extension, loss stopped.' }
+  },
+  'chemical': {
+    where: ['Over and behind the chemical building — source unknown', 'Front windows, flame showing', 'Cars parked in front', 'Whole building fully involved'],
+    doNeed: ['Hold crews out, identify the product, evacuate — need hazmat and a backup line ready', 'Rush in with a 1¾-inch line', 'Water can inside', 'Defensive streams into the building, no identification'],
+    model: { see: 'Smoke showing — greenish smoke, no flame visible, NFPA diamond on the wall.', where: 'Over and behind a 1-story chemical company; product and source unknown.', doNeed: 'Hold crews out upwind until the product is identified, evacuate, hazmat and backup line ready. No entry until identified.' }
+  },
+  'nothing-showing': {
+    where: ['Inside — nothing showing from the front, has to be found', 'Through the roof', 'Every door, smoke showing', 'Parking lot cones'],
+    doNeed: ['Go in and look inside with the water can — need a line ready and ladders to check the roof/other sides', '2-inch line flowing into the entrance', 'Defensive streams from the lot', 'Return all units before checking'],
+    model: { see: 'Nothing showing — no smoke, no flame from the front.', where: 'Large 1-story commercial building; problem, if any, is inside.', doNeed: 'Go in to investigate with the water can, line ready behind us, check roof and other sides, then check for extension. Primary all clear, loss stopped.' }
+  },
+  'smoke-only-house': {
+    where: ['Behind the roofline near the front entry — inside or attic, unknown', 'Garage doors only', 'Cars in the driveway', 'Whole house fully involved'],
+    doNeed: ['1¾-inch line in to find and hit it, search — need ladders to check the roof/attic and a backup line', 'Water can only, no line laid', 'Wait for flame to show', 'Defensive only from the street'],
+    model: { see: 'Smoke showing — heavy dark smoke column behind the roofline, no flame visible.', where: '1-story flat-roof house; fire inside or in the attic, location unknown.', doNeed: 'Attack with a 1¾-inch line, search, ladders to the roof/attic, backup line. Primary all clear, fire control, check attic for extension, loss stopped.' }
+  },
+  'church-basement': {
+    where: ['Basement — smoke pushing from the below-grade entrance', 'Sanctuary, flame through the roof', 'Tower', 'Whole church fully involved'],
+    doNeed: ['1¾-inch line to the basement, search the main floor — need ladders for ventilation and a backup line', 'Crews across the sanctuary floor without checking below', 'Water can at the basement door only', 'Defensive only from the street'],
+    model: { see: 'Smoke showing — dark smoke pushing from the basement entrance, no flame visible.', where: 'Basement of a large brick church, below the sanctuary floor.', doNeed: 'Attack the basement with a 1¾-inch line, search the main floor, ladders for ventilation, backup line. Primary all clear, fire control, check sanctuary floor and above for extension, loss stopped.' }
+  },
+  'dumpster-cylinders': {
+    where: ['Dumpster in the yard, gas cylinders stored all around it', 'Warehouse fully involved', 'Inside a building, nothing showing', 'Parking lot, smoke only'],
+    doNeed: ['Line from a protected position, cool the exposed cylinders — need a backup line, elevated stream if needed', 'Walk up with the water can', 'Move the cylinders by hand first', 'Let it burn, nobody watching the cylinders'],
+    model: { see: 'Working fire — dumpster fully involved, flame and heavy black smoke.', where: 'Industrial yard, dozens of gas cylinders a few feet from the fire.', doNeed: 'Attack from a protected position, cool exposed cylinders, backup line. Fire control, check cylinders and yard for extension, loss stopped.' }
+  },
+  'manufactured-home': {
+    where: ['Front room — smoke and fire at the front window', 'Carport only', 'Fenced front yard', 'Every room burning'],
+    doNeed: ['1¾-inch line into the fire room, search bedrooms — need ladders and a backup line', 'Water can only from the street', 'Hold at the fence', 'Defensive only, no search'],
+    model: { see: 'Working fire — heavy dark smoke boiling out of a front window, fire visible in the window.', where: 'Front room of a single-wide manufactured home.', doNeed: 'Attack with a 1¾-inch line, search bedrooms, ladders and backup line. Primary all clear, fire control, check ceiling and rest of the home for extension, loss stopped.' }
+  },
+  'retail-roof-smoke': {
+    where: ['Through the roof over the front entrance — fire inside, location unknown', 'Parking lot cars', 'Every window, flame showing', 'Whole store fully involved'],
+    doNeed: ['Evacuate the store, 2-inch line in — need ladders to the roof and a backup line, add units', 'Water can at the entrance only', 'Defensive streams from the lot', 'Hold in the lot'],
+    model: { see: 'Smoke showing — heavy black smoke through the roof over the entrance, no flame visible.', where: 'Large 1-story retail store; fire location and size inside unknown.', doNeed: 'Evacuate, attack with a 2-inch line, ladders to the roof, backup line, add units. Primary all clear, fire control, check roof space for extension, loss stopped.' }
+  },
+  'rosatis-kitchen': {
+    where: ['Over the roof above the restaurant — kitchen, duct/cockloft unknown', 'Whole strip fully involved', 'Parking lot', 'Flame through the roof'],
+    doNeed: ['1¾-inch line in to check the kitchen and duct/cockloft — need ladders to the roof and a backup line', 'Hold in the lot until flame shows', 'Defensive streams over the roof', 'Nobody goes in — probably out'],
+    model: { see: 'Smoke showing — light smoke over the roof above the restaurant, no flame visible, night.', where: 'Kitchen of the restaurant unit in a 1-story strip; extension into duct/cockloft unknown.', doNeed: 'Go in with a 1¾-inch line, check kitchen, hood, duct and cockloft, ladders to the roof, backup line. Primary all clear, fire control, check cockloft over neighboring units for extension, loss stopped.' }
+  }
+};
+SCENARIOS.forEach(function (sc) { sc.booter = SCEN_BOOTER[sc.id]; });
