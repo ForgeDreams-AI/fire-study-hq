@@ -30,7 +30,7 @@ try {
 } catch (e) { fail('data.js failed to load: ' + e.message); }
 
 // 2. Every JS file parses
-['app.js', 'pwa.js', 'checklists.js', 'checklists-ui.js', 'ecg.js', 'radio.js', 'scenes.js', 'sw.js', 'scenarios.js', 'data.js'].forEach(f => {
+['app.js', 'pwa.js', 'checklists.js', 'checklists-ui.js', 'ecg.js', 'radio.js', 'sw.js', 'scenarios.js', 'birddogging.js', 'data.js'].forEach(f => {
   try { new Function(read(f)); } catch (e) { fail(`${f} does not parse: ${e.message}`); }
 });
 
@@ -41,13 +41,15 @@ const precached = new Set([...pre.matchAll(/'([^']+)'/g)].map(m => m[1]));
 const html = read('index.html');
 const scripts = [...html.matchAll(/<script (?:defer )?src="([^"]+)"/g)].map(m => m[1]);
 const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]);
-// scenarios.js is loaded by app.js after the first screen, so it must be precached too.
-const loaded = ['scenarios.js', ...scripts, ...sheets].filter(u => !/^https?:/.test(u));
+// scenarios.js + birddogging.js are loaded by app.js after the first screen, so they must be precached too.
+const loaded = ['scenarios.js', 'birddogging.js', ...scripts, ...sheets].filter(u => !/^https?:/.test(u));
 loaded.forEach(u => { if (!precached.has(u)) fail(`index.html loads ${u} but sw.js PRECACHE doesn't list it (it won't work offline)`); });
 try {
   eval(read('scenarios.js') + ';global.SCENARIOS=SCENARIOS;');
   SCENARIOS.forEach(s => { if (!precached.has(s.image)) fail(`scenario "${s.title}" photo ${s.image} isn't in PRECACHE`); });
-} catch (e) { fail('scenarios.js failed to load: ' + e.message); }
+  eval(read('birddogging.js') + ';global.BIRD_DOGGING=BIRD_DOGGING;');
+  BIRD_DOGGING.forEach(s => { if (!precached.has(s.image)) fail(`bird dogging "${s.title}" photo ${s.image} isn't in PRECACHE`); });
+} catch (e) { fail('scenarios.js/birddogging.js failed to load: ' + e.message); }
 precached.forEach(u => { if (u !== './' && !fs.existsSync(path.join(ROOT, u))) fail(`PRECACHE lists ${u} but the file doesn't exist (install would fail)`); });
 
 // 4. VERSION bumped when app files changed

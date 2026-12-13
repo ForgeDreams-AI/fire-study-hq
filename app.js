@@ -66,11 +66,11 @@ function cleanProg(p) {
   }
   return c;
 }
-function defaultGames() { return { blitz: { best: 0, plays: 0 }, flash: { sessions: 0 }, weak: { sessions: 0 }, call: { best: 0, plays: 0 }, exam: { best: 0, plays: 0 }, calc: { best: 0, plays: 0 }, scen: { plays: 0 }, ecg: { best: 0, plays: 0 }, radio: { best: 0, plays: 0 } }; }
+function defaultGames() { return { blitz: { best: 0, plays: 0 }, flash: { sessions: 0 }, weak: { sessions: 0 }, call: { best: 0, plays: 0 }, exam: { best: 0, plays: 0 }, calc: { best: 0, plays: 0 }, scen: { plays: 0 }, bird: { plays: 0 }, ecg: { best: 0, plays: 0 }, radio: { best: 0, plays: 0 } }; }
 function normGames(g) {
   var d = defaultGames();
   if (g && typeof g === 'object') {
-    ['blitz', 'flash', 'weak', 'call', 'exam', 'calc', 'scen', 'ecg', 'radio'].forEach(function (k) {
+    ['blitz', 'flash', 'weak', 'call', 'exam', 'calc', 'scen', 'bird', 'ecg', 'radio'].forEach(function (k) {
       if (g[k] && typeof g[k] === 'object') {
         Object.keys(d[k]).forEach(function (f) {
           var v = parseInt(g[k][f], 10);
@@ -224,7 +224,7 @@ window.addEventListener('storage', function (e) {
   mergeFrom(e.newValue);
   lastWritten = e.newValue;
   // Refresh counts on idle screens; never yank someone out of a session.
-  if (!state.sess && !state.examRun && !state.calcRun && !state.scenRun && !state.callRun && !state.checkRun && !state.ecgRun) render();
+  if (!state.sess && !state.examRun && !state.calcRun && !state.scenRun && !state.birdRun && !state.callRun && !state.checkRun && !state.ecgRun) render();
 });
 
 function dateKey(d) {
@@ -378,7 +378,7 @@ function stopSessionTimer() {
 function clearRuns() {
   stopSessionTimer();
   if (typeof stopExamClock === 'function') stopExamClock();
-  state.sess = null; state.callRun = null; state.scenRun = null; state.checkRun = null;
+  state.sess = null; state.callRun = null; state.scenRun = null; state.birdRun = null; state.checkRun = null;
   if (state.examRun && !state.examRun.scored) discardSavedExam(); // leaving was confirmed
   state.ecgRun = null; state.examRun = null; state.calcRun = null;
   if (state.radioRun && typeof stopRadioMic === 'function') stopRadioMic();
@@ -392,6 +392,7 @@ function activeWork() {
   if (state.radioRun && !state.radioRun.graded && state.radioRun.text.trim()) return 'this radio report';
   if (state.sess && !state.sess.done && (state.sess.got + state.sess.miss) > 0) return 'this drill (graded cards are already saved)';
   if (state.scenRun && state.scenRun.log && state.scenRun.log.length) return 'this scenario run';
+  if (state.birdRun && state.birdRun.log && state.birdRun.log.length) return 'this bird dogging run';
   if (state.callRun && state.callRun.pos > 0 && !state.callRun.scored) return 'this Run the Call round';
   if (state.checkRun && state.checkRun.next > 0) return 'this step-order quiz';
   return null;
@@ -428,7 +429,7 @@ function render() {
   renderStreak();
   var root = document.getElementById('view-root');
   root.innerHTML = '';
-  var focused = !!state.ecgRun || !!state.sess || !!state.checkRun || !!state.scenRun || (state.radioRun && !state.radioRun.graded) ||
+  var focused = !!state.ecgRun || !!state.sess || !!state.checkRun || !!state.scenRun || !!state.birdRun || (state.radioRun && !state.radioRun.graded) ||
     (state.examRun && state.examRun.pos < state.examRun.items.length) ||
     (state.calcRun && state.calcRun.pos < state.calcRun.probs.length) ||
     (state.callRun && !state.callRun.scored && state.callRun.pos < state.callRun.order.length);
@@ -581,6 +582,7 @@ function gameMini(ico, bg, title, best, bestLabel, onTap) {
 function renderHome(root) {
   if (state.sess) { renderSessionView(root); return; }
   if (state.callRun) { renderCallView(root); return; }
+  if (state.birdRun) { renderBirdRun(root); return; }
   if (state.scenRun) { renderScenarioRun(root); return; }
   if (state.examRun) { renderExamView(root); return; }
   if (state.calcRun) { renderCalcView(root); return; }
@@ -621,8 +623,8 @@ function renderHome(root) {
   grid.appendChild(vids);
   var scen = el('button', 'hub-tile hub-tile-wide press'); scen.type = 'button';
   scen.innerHTML = '<span class="hub-ico">' + icon('target', 30) + '</span>'
-    + '<span class="hub-t"><b>Scenarios</b><small>First-arriving size-ups from Sets &amp; Reps</small></span>'
-    + (typeof SCENARIOS !== 'undefined' ? '<span class="hub-meta tabular">' + SCENARIOS.length + ' scenarios</span>' : '')
+    + '<span class="hub-t"><b>Scenarios</b><small>On-scene reports + bird dogging from Sets &amp; Reps</small></span>'
+    + (typeof SCENARIOS !== 'undefined' && typeof BIRD_DOGGING !== 'undefined' ? '<span class="hub-meta tabular">' + SCENARIOS.length + ' + ' + BIRD_DOGGING.length + ' scenes</span>' : '')
     + '<span class="cc-go">' + icon('chevL', 22) + '</span>';
   scen.addEventListener('click', function () { go('scenarios'); });
   grid.appendChild(scen);
@@ -1653,294 +1655,204 @@ function renderCallScore(root) {
   // the run stays set (marked scored) until the user leaves this screen
 }
 /* ============================================================
-   SCENARIOS — first-arriving size-up game from Sets & Reps
-   No grading: every pick is just logged, and the run ends in a
-   debrief report that mirrors the player's own choices back in the
-   On Scene Report deck's framework. No scores, no pass/fail.
+   SCENARIOS + BIRD DOGGING — On Scene Report PPT with Sets & Reps
+   No grading: every pick is just logged. Scenario runs walk the
+   deck's model in order (factors → risk → strategy → tactical
+   priorities → on-scene report → continuation → initial 3 & 1 →
+   benchmarks) and end in a debrief beside the authored model
+   report. Bird dogging is portable-to-command radio practice.
+   No scores, no pass/fail, no right/wrong marks anywhere.
    ============================================================ */
-function scenOptText(o) { return (typeof o === 'string') ? o : o.t; }
-/* A pick: log it, then either show the MP check (if the beat has one) or move on. */
-function scenPick(run, step, text, clears, unit, matched) {
-  if (run.feedback) return;
-  scenLog(run, step.label, text, clears, unit);
-  if (step.mp) {
-    var e = run.log[run.log.length - 1];
-    e.hasBest = (typeof step.best === 'number');
-    e.matched = e.hasBest && !!matched;
-    e.listen = !!step.listen;
-    e.mp = step.mp;
-    e.bestText = e.hasBest ? (step.hotspots ? scenHotspots(step, SCENARIOS[run.scen])[step.best].label : scenOptText(step.opts[step.best])) : null;
-    run.feedback = e;
-    render();
-    var fb = document.querySelector('.mp-check');
-    if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'center' });
-    return;
-  }
-  run.pos++;
-  render(); window.scrollTo(0, 0);
-}
-function scenFeedbackCard(run, step) {
-  var e = run.feedback;
-  var card = el('div', 'mp-check animate-pop-in ' + (e.hasBest ? (e.matched ? 'match' : 'miss') : 'note'));
-  card.setAttribute('role', 'status');
-  var verdict = el('div', 'mp-verdict');
-  verdict.innerHTML = e.hasBest ? (icon(e.matched ? 'check' : 'x', 18) + '<span>' + (e.listen ? (e.matched ? 'You heard it right' : 'Listen again \u2014 the radio said otherwise') : (e.matched ? 'Matches the MP' : 'The MP points another way')) + '</span>')
-    : (icon('book', 18) + '<span>What the MP says</span>');
-  card.appendChild(verdict);
-  var you = el('p', 'mp-you'); you.innerHTML = '<b>Your call:</b> '; you.appendChild(document.createTextNode(e.pick));
-  card.appendChild(you);
-  if (e.hasBest && !e.matched) {
-    var best = el('p', 'mp-best'); best.innerHTML = e.listen ? '<b>What the radio said:</b> ' : '<b>MP call:</b> '; best.appendChild(document.createTextNode(e.bestText));
-    card.appendChild(best);
-  }
-  card.appendChild(el('p', 'mp-text', e.mp));
-  var next = el('button', 'btn block press', 'Next'); next.type = 'button';
-  next.addEventListener('click', function () { run.feedback = null; run.pos++; render(); window.scrollTo(0, 0); });
-  card.appendChild(next);
-  return card;
-}
-/* A beat with `view` shows a drawn interior (scenes.js) with its own tap targets. */
-function scenHotspots(step, sc) { return (step.view && step.view.hotspots) || sc.hotspots; }
-function scenViewImage(step, sc) {
-  if (step.view && step.view.photo) return { src: step.view.photo, alt: step.view.alt || 'Interior photo', inside: 'photo' };
-  if (step.view && typeof sceneDataURI === 'function') return { src: sceneDataURI(step.view), alt: step.view.alt || 'Drawn interior view', inside: true };
-  return { src: sc.image, alt: sc.imageAlt, inside: false };
-}
-function scenOptClears(o) { return (typeof o === 'string' || !o.c) ? [] : o.c; }
 function startScenRun(i) {
-  state.scenRun = { scen: i, pos: 0, log: [], reported: false, feedback: null, orders: {} };
+  state.scenRun = { scen: i, pos: 0, log: [], reported: false };
+  state.birdRun = null;
   touchDay();
   render();
   window.scrollTo(0, 0);
 }
-function endScenRun() { state.scenRun = null; render(); window.scrollTo(0, 0); }
-function scenLog(run, label, pick, clears, unit) {
-  run.log.push({ label: label, pick: pick, clears: clears || [], unit: unit || null });
+function endScenRun() { state.scenRun = null; state.birdRun = null; render(); window.scrollTo(0, 0); }
+function scenLog(run, label, pick) { run.log.push({ label: label, pick: pick }); }
+
+var RISK_OPTS = [
+  'Risk a lot — to protect savable lives',
+  'Risk a little — to protect savable property',
+  'Risk nothing — lives or property here are not savable',
+  'Risk a lot — to protect savable property'
+];
+var STRATEGY_OPTS = [
+  'Offensive — crews go in and attack from inside',
+  'Defensive — no interior commitment, streams from outside',
+  'Offensive now, ready to go defensive if conditions change'
+];
+var PRIORITY_OPTS = [
+  'Life Safety → Incident Stabilization → Property Conservation',
+  'Incident Stabilization → Life Safety → Property Conservation',
+  'Property Conservation → Life Safety → Incident Stabilization',
+  'Life Safety → Property Conservation → Incident Stabilization'
+];
+var ARRIVAL_OPTS = [
+  'Size it up from the street, give the on-scene report, then commit crews',
+  'Go straight in without a report',
+  'Wait in the street for the chief before doing anything',
+  'Return the balance of the assignment on arrival'
+];
+
+/* Beats for one scenario, in the deck's model order. */
+function scenSteps(sc) {
+  return [
+    { label: 'Arrival', q: 'You pull up first on Engine 13. What is your first move?', opts: ARRIVAL_OPTS },
+    { label: 'Building factor', q: 'Fireground factors — Building: construction, condition, attic characteristics. What do you see?', opts: sc.building, cat: 'sizeup' },
+    { label: 'Fire factor', q: 'Fireground factors — Fire: size, location, direction of travel. What do you see?', opts: sc.fire, cat: 'sizeup' },
+    { label: 'Life Hazard factor', q: 'Fireground factors — Life Hazard: number of occupants, location in relation to the fire, time effect on victims. What is the life hazard?', opts: sc.life, cat: 'sizeup' },
+    { label: 'Risk profile', q: 'Risk management profile. What are you risking, and for what?', opts: RISK_OPTS },
+    { label: 'Strategy', q: 'Establish command, determine strategy. Which strategy?', opts: STRATEGY_OPTS },
+    { label: 'Tactical priorities', q: 'Your incident action plan achieves the tactical priorities in what order?', opts: PRIORITY_OPTS },
+    { label: 'Report — building/area', q: 'On-scene report builder. After clearing the alarm and giving your unit designation on scene, describe the building/area:', opts: sc.report.area },
+    { label: 'Report — occupancy', q: 'Occupancy: size (large, medium, small) and height (assumed 1 story unless reported otherwise):', opts: sc.report.occupancy },
+    { label: 'Report — obvious problem', q: 'Obvious problem/conditions:', opts: sc.report.problem },
+    { label: 'Report — action taken', q: 'Action taken:', opts: sc.report.action },
+    { label: 'Report — strategy declaration', q: 'Declaration of strategy:', opts: STRATEGY_OPTS },
+    { label: 'Report — command', q: 'Command confirmation with name:', opts: sc.report.command },
+    { label: 'Continuation — safety concerns', q: 'Continuation report. Any immediate safety concerns?', opts: sc.continuation.safety },
+    { label: 'Continuation — accountability', q: 'Accountability started — announce the initial accountability location:', opts: sc.continuation.accountability },
+    { label: 'Continuation — resources', q: 'Disposition of resources — hold, add, or return?', opts: sc.continuation.resources },
+    { label: 'Continuation — IRIC', q: 'IRIC:', opts: sc.continuation.iric },
+    { label: 'Initial 3 & 1', q: 'Deploy your initial 3 & 1 from the fast-attack position to address the IAP and tactical priorities:', opts: sc.assign31, cat: 'unit' },
+    { label: 'Benchmark — All Clear', q: 'Benchmark update: Search and Rescue = All Clear. Give the update:', opts: sc.benchmarks.allClear },
+    { label: 'Benchmark — Fire Control', q: 'Benchmark update: Fire Under Control = Fire Control. Give the update:', opts: sc.benchmarks.fireControl },
+    { label: 'Benchmark — Loss Stopped', q: 'Benchmark update: Loss Stopped = Loss Stopped. Give the update:', opts: sc.benchmarks.lossStopped }
+  ];
 }
+
+function modelCard() {
+  var card = el('div', 'card model-card');
+  card.innerHTML = '<h3>The Model</h3>'
+    + '<p class="model-sub">On Scene Report deck — the framework every run walks.</p>'
+    + '<h4>Fire Ground Factors</h4>'
+    + '<p>Building · Fire · Occupancy · Life Hazard · Arrangement · Resources</p>'
+    + '<p class="model-note">Building: construction, condition, attic characteristics. Fire: size, location, direction of travel. Life Hazard: number of occupants, location in relation to fire, time of fire effect on potential victims.</p>'
+    + '<h4>Risk Management Profile</h4>'
+    + '<p>Risk a lot to protect savable lives. Risk a little to protect savable property. Risk nothing to protect lives or property that is not savable.</p>'
+    + '<h4>Tactical Priorities</h4>'
+    + '<p>1. Life Safety &nbsp; 2. Incident Stabilization &nbsp; 3. Property Conservation</p>'
+    + '<p class="model-note">Benchmarks: Search and Rescue = All Clear · Fire Under Control = Fire Control · Loss Stopped = Loss Stopped.</p>'
+    + '<h4>Initial Radio Report — in order</h4>'
+    + '<ol class="model-list">'
+    + '<li>Clear alarm</li>'
+    + '<li>Unit designation / on the scene</li>'
+    + '<li>Building / area description</li>'
+    + '<li>Occupancy — size (large, medium, small), height (assumed 1 story unless reported otherwise)</li>'
+    + '<li>Obvious problem — Nothing showing (indicates checking) · Smoke showing (amount and location) · Working fire · Fully involved</li>'
+    + '<li>Action taken — assuming command, laying a line, attacking with…</li>'
+    + '<li>Declaration of Strategy — Offensive or Defensive</li>'
+    + '<li>Command confirmation with name</li>'
+    + '</ol>'
+    + '<h4>Continuation</h4>'
+    + '<p>Any immediate safety concerns · Accountability started (announce the initial accountability location) · Disposition of resources (hold / add / return) · IRIC in place.</p>'
+    + '<h4>Deployment of 3 &amp; 1</h4>'
+    + '<p>Deploy your resources to address your Incident Action Plan and achieve Tactical Priorities. Request more resources before you assign your tactical reserve.</p>';
+  return card;
+}
+
+function scenTile(sc, i, beats, onTap) {
+  var b = el('button', 'tcard press'); b.type = 'button';
+  b.setAttribute('aria-label', sc.title);
+  var inner = el('div', 'tcard-inner');
+  var thumb = document.createElement('img');
+  thumb.className = 'scen-thumb';
+  thumb.src = sc.image;
+  thumb.alt = '';
+  thumb.loading = 'lazy';
+  inner.appendChild(thumb);
+  var txt = el('div');
+  txt.appendChild(el('h3', null, sc.title));
+  txt.appendChild(el('p', 'sub', sc.sub + ' · ' + beats + ' beats'));
+  inner.appendChild(txt);
+  b.appendChild(inner);
+  b.addEventListener('click', onTap);
+  return b;
+}
+
+/* scenarios.js + birddogging.js load after the first screen (see boot);
+   radio.js shares this loader. Both must be in before either list renders. */
 var scenariosLoading = false;
 function loadScenarios(cb) {
-  if (typeof SCENARIOS !== 'undefined') { if (cb) cb(); return; }
+  if (typeof SCENARIOS !== 'undefined' && typeof BIRD_DOGGING !== 'undefined') { if (cb) cb(); return; }
   var waiters = loadScenarios.waiters = loadScenarios.waiters || [];
   if (cb) waiters.push(cb);
   if (scenariosLoading) return;
   scenariosLoading = true;
-  var sc = document.createElement('script');
-  sc.src = 'scenarios.js';
-  sc.onload = function () { scenariosLoading = false; var w = waiters.splice(0); w.forEach(function (f) { f(); }); };
-  sc.onerror = function () { scenariosLoading = false; };
-  document.head.appendChild(sc);
+  function done() { scenariosLoading = false; var w = waiters.splice(0); w.forEach(function (f) { f(); }); }
+  function load(src, next) {
+    var sc = document.createElement('script');
+    sc.src = src;
+    sc.onload = next;
+    sc.onerror = function () { scenariosLoading = false; };
+    document.head.appendChild(sc);
+  }
+  if (typeof SCENARIOS === 'undefined') load('scenarios.js', function () { load('birddogging.js', done); });
+  else load('birddogging.js', done);
 }
 function renderScenarios(root) {
-  if (typeof SCENARIOS === 'undefined') {
+  if (typeof SCENARIOS === 'undefined' || typeof BIRD_DOGGING === 'undefined') {
     root.appendChild(el('p', 'sec-sub', 'Loading scenarios\u2026'));
     loadScenarios(function () { if (state.tab === 'scenarios') render(); });
     return;
   }
+  if (state.birdRun) { renderBirdRun(root); return; }
   if (state.scenRun) { renderScenarioRun(root); return; }
   var head = el('div', 'view-head animate-fade-in');
-  head.innerHTML = '<span class="kicker">The game</span><h2>Scenarios</h2>'
-    + '<p>Pick a scene, make the calls, move on the picture. Every call gets checked against the Phoenix MPs, and the debrief puts your whole run side by side with them.</p>';
+  head.innerHTML = '<span class="kicker">Sets &amp; Reps</span><h2>Scenarios</h2>'
+    + '<p>First-arriving size-ups from the On Scene Report deck. Just options — no grading. '
+    + 'Make the calls, then read your run beside the model report in the debrief.</p>';
   root.appendChild(head);
-  var legend = el('div', 'card');
-  legend.innerHTML = '<p style="margin:0 0 6px;font-size:14px"><b>How to read the game:</b></p>'
-    + '<p style="margin:0 0 4px;font-size:14px"><span style="color:#1E8A4C">\u25cf</span> Green pins move you &nbsp; '
-    + '<span style="color:#2E86C1">\u25a0</span> Blue boxes aim water &nbsp; '
-    + '<span style="color:#6C3483">\u25cf</span> Purple options place units &nbsp; '
-    + '<span style="color:#B7791F">\u25cf</span> Amber options are size-up questions</p>';
-  root.appendChild(legend);
+  root.appendChild(modelCard());
+
+  root.appendChild(el('h2', 'sec-head', 'On-Scene Report Scenarios'));
+  var sub1 = el('p', 'sec-sub', SCENARIOS.length + ' scenes · played ' + store.games.scen.plays + ' time' + (store.games.scen.plays === 1 ? '' : 's'));
+  root.appendChild(sub1);
   SCENARIOS.forEach(function (sc, i) {
-    var b = el('button', 'tcard press'); b.type = 'button';
-    var inner = el('div', 'tcard-inner');
-    inner.appendChild(el('div', 'tnum', String(i + 1)));
-    var txt = el('div');
-    txt.appendChild(el('h3', null, sc.title));
-    txt.appendChild(el('p', 'sub', sc.sub + ' \u00b7 ' + sc.steps.length + ' beats'));
-    inner.appendChild(txt);
-    var prog = el('div', 'tprog');
-    var bestS = store.scenBest && store.scenBest[sc.id || String(i)];
-    prog.appendChild(el('small', null, bestS != null ? 'Best MP match ' + bestS + '%' : 'Not played yet'));
-    inner.appendChild(prog);
-    b.appendChild(inner);
-    b.addEventListener('click', function () { startScenRun(i); });
-    root.appendChild(b);
+    root.appendChild(scenTile(sc, i, scenSteps(sc).length, function () { startScenRun(i); }));
+  });
+
+  root.appendChild(el('h2', 'sec-head', 'Bird Dogging'));
+  var sub2 = el('p', 'sec-sub', 'You are portable to Command, giving reports. Call the fire, place the truck, pick the hose, then work the benchmarks on the radio. '
+    + BIRD_DOGGING.length + ' scenes · played ' + store.games.bird.plays + ' time' + (store.games.bird.plays === 1 ? '' : 's'));
+  root.appendChild(sub2);
+  BIRD_DOGGING.forEach(function (sc, i) {
+    root.appendChild(scenTile(sc, i, birdSteps(sc).length, function () { startBirdRun(i); }));
   });
 }
-/* ---------- radio traffic ----------
-   A beat's `radio` is the traffic you hear before you make the call:
-   [{t:'08:30', from:'L1', to:'Command', msg:'...', emer?:true, if?:{label, match?|missed?, not?}}].
-   `if` lets the story answer your earlier calls: match = your pick on that beat contains the text,
-   missed = that beat had an MP call and you missed it, no key = you made that call at all.
-   Unit-assignment beats with no radio get the unit's on-scene transmission automatically. */
-function scenCond(run, c) {
-  if (!c) return true;
-  var e = scenFindLog(run, c.label), ok;
-  if (c.missed) ok = !!e && e.hasBest && !e.matched;
-  else if (c.match != null) ok = !!e && e.pick.toLowerCase().indexOf(String(c.match).toLowerCase()) >= 0;
-  else ok = !!e;
-  return c.not ? !ok : ok;
-}
 
-function scenRadioFor(step, run) {
-  var list = step.radio;
-  if (!list && step.unit && /^Assign /.test(step.label)) {
-    list = [{ t: '', from: step.unit, to: 'Command', msg: step.unit === 'BC1' ? 'BC1 on scene. Meet me at the command post for transfer.' : step.unit + ' on scene, ready for an assignment.' }];
-  }
-  if (!list && step.label === 'Incident action plan') {
-    list = [{ t: '01:30', from: 'Alarm', to: 'Command', msg: 'Command, Alarm \u2014 incoming units are asking for your strategy.', if: { label: 'Strategy', match: 'hold' } },
-      { t: '01:30', from: 'Alarm', to: 'Command', msg: 'Command, Alarm \u2014 incoming units are asking for your strategy.', if: { label: 'Strategy', match: 'no declaration' } }];
-  }
-  return (list || []).filter(function (r) { return scenCond(run, r.if); });
-}
-function scenRadioCard(lines, live) {
-  var card = el('div', 'radio-feed' + (lines.some(function (r) { return r.emer; }) ? ' emer' : ''));
-  var t = lines[0].t;
-  var tag = el('div', 'radio-feed-tag', null);
-  tag.innerHTML = '<span class="radio-dot" aria-hidden="true"></span>RADIO TRAFFIC' + (t ? ' <span class="tabular">\u00b7 ' + t + '</span>' : '');
-  card.appendChild(tag);
-  lines.forEach(function (r) {
-    var p = el('p', 'radio-line' + (r.emer ? ' emer' : ''));
-    var who = el('b', null, r.from + (r.to ? ' \u2192 ' + r.to : '') + ': ');
-    p.appendChild(who); p.appendChild(document.createTextNode(r.msg));
-    card.appendChild(p);
-  });
-  if (live) card.setAttribute('role', 'log');
-  return card;
-}
-function scenStepVisible(step, run) {
-  if (!step.showIf) return true;
-  var e = scenFindLog(run, step.showIf.label);
-  return !!e && e.pick.toLowerCase().indexOf(step.showIf.match.toLowerCase()) >= 0;
-}
-function renderScenarioRun(root) {
-  var run = state.scenRun;
-  var sc = SCENARIOS[run.scen];
-  while (run.pos < sc.steps.length && !scenStepVisible(sc.steps[run.pos], run)) { run.pos++; }
-  if (run.pos >= sc.steps.length) { renderScenarioReport(root); return; }
-  var step = sc.steps[run.pos];
-
+function runHead(root, kicker, title, pos, total) {
   var head = el('div', 'view-head animate-fade-in');
-  head.innerHTML = '<span class="kicker">Scenarios</span><h2>' + sc.title + '</h2>'
-    + '<p>Beat ' + (run.pos + 1) + ' of ' + sc.steps.length + '</p>';
+  head.innerHTML = '<span class="kicker">' + kicker + '</span><h2></h2>'
+    + '<p>Beat ' + (pos + 1) + ' of ' + total + '</p>';
+  head.querySelector('h2').textContent = title;
   root.appendChild(head);
-
+}
+function dispatchCard(root, sc) {
   var disp = el('div', 'call-dispatch');
   disp.innerHTML = '<span class="call-dispatch-tag">DISPATCH</span><p></p>';
   disp.querySelector('p').textContent = sc.dispatch;
   root.appendChild(disp);
-
-  var stage = el('div', 'scen-stage');
-  var vi = scenViewImage(step, sc);
   var img = document.createElement('img');
   img.className = 'scen-img';
-  img.src = vi.src;
-  img.alt = vi.alt;
-  stage.appendChild(img);
-
-  var choiceList = null;
-  if (step.hotspots) {
-    // Numbered pins on the picture + full-width labeled choices below.
-    // Labels never sit on the photo, so they can't pile on top of each other.
-    choiceList = el('div', 'scen-choices');
-    scenHotspots(step, sc).forEach(function (h, hi) {
-      var num = String(hi + 1);
-      var pick = function () {
-        scenPick(run, step, h.label + (h.note ? ' \u2014 ' + h.note : ''), h.c || [], null, hi === step.best);
-      };
-      var aria = num + '. ' + h.label + (h.note ? ': ' + h.note : '');
-      var pin;
-      if (h.kind === 'spray') {
-        pin = el('button', 'scen-spray press'); pin.type = 'button';
-        pin.style.left = (h.x - h.w / 2) + '%';
-        pin.style.top = (h.y - h.h / 2) + '%';
-        pin.style.width = h.w + '%';
-        pin.style.height = h.h + '%';
-        pin.appendChild(el('span', 'scen-pin-num', num));
-      } else {
-        pin = el('button', 'scen-pin press', num); pin.type = 'button';
-        pin.style.left = h.x + '%';
-        pin.style.top = h.y + '%';
-      }
-      pin.setAttribute('aria-label', aria);
-      pin.addEventListener('click', pick);
-      stage.appendChild(pin);
-
-      var row = el('button', 'scen-choice press ' + (h.kind === 'spray' ? 'spray' : 'move')); row.type = 'button';
-      row.innerHTML = '<span class="scen-choice-num"></span><span class="scen-choice-t"><b></b></span>';
-      row.querySelector('.scen-choice-num').textContent = num;
-      row.querySelector('b').textContent = (h.kind === 'spray' ? 'Aim water: ' : '') + h.label;
-      if (h.note) row.querySelector('.scen-choice-t').appendChild(el('span', 'sr-only', ' \u2014 ' + h.note));
-      row.addEventListener('click', pick);
-      choiceList.appendChild(row);
-    });
-  }
-  root.appendChild(stage);
-  if (vi.inside) root.appendChild(el('p', 'scen-inside-tag', vi.inside === 'photo' ? 'Inside \u00b7 photo with fire and smoke added for training' : 'Inside \u00b7 training drawing'));
-
-  if (run.pos === 0) {
-    var nar = el('div', 'card call-narr');
-    nar.innerHTML = '<p></p>';
-    nar.querySelector('p').textContent = sc.arrival;
-    root.appendChild(nar);
-  }
-
-  var radio = scenRadioFor(step, run);
-  if (radio.length) {
-    run.heard = run.heard || {};
-    if (!run.heard[run.pos]) run.heard[run.pos] = radio;
-    root.appendChild(scenRadioCard(radio, true));
-  }
-  root.appendChild(el('h2', 'sec-head', step.label));
-  var qcard = el('div', 'card');
-  qcard.innerHTML = '<p style="margin:0"></p>';
-  qcard.querySelector('p').textContent = step.q;
-  root.appendChild(qcard);
-
-  if (run.feedback) {
-    root.appendChild(scenFeedbackCard(run, step));
-  } else if (step.hotspots) {
-    root.appendChild(choiceList);
-  } else {
-    var opts = el('div', 'call-opts');
-    // Shuffle once per beat so the MP-backed option isn't always on top.
-    run.orders = run.orders || {};
-    if (!run.orders[run.pos]) run.orders[run.pos] = shuffleIdx(step.opts.length);
-    run.orders[run.pos].forEach(function (oi) {
-      var opt = step.opts[oi];
-      var b = el('button', 'call-opt press' + (step.cat ? ' opt-' + step.cat : '')); b.type = 'button';
-      b.textContent = scenOptText(opt);
-      b.addEventListener('click', function () {
-        scenPick(run, step, scenOptText(opt), scenOptClears(opt), step.unit || null, oi === step.best);
-      });
-      opts.appendChild(b);
-    });
-    root.appendChild(opts);
-  }
-
-  if (run.log.length) {
-    root.appendChild(el('h2', 'sec-head', 'Your log so far'));
-    var logCard = el('div', 'card');
-    run.log.forEach(function (entry, li) {
-      var p = el('p', null, null);
-      p.style.margin = '0 0 6px';
-      p.style.fontSize = '14px';
-      p.textContent = (li + 1) + '. ' + entry.label + ' \u2014 ' + entry.pick;
-      logCard.appendChild(p);
-    });
-    root.appendChild(logCard);
-  }
-  var heard = scenHeardLines(run, run.pos);
-  if (heard.length) {
-    var det = document.createElement('details'); det.className = 'card radio-log';
-    det.appendChild(el('summary', null, 'Radio log (' + heard.length + ' transmissions)'));
-    heard.forEach(function (r) {
-      var p = el('p', 'radio-line' + (r.emer ? ' emer' : ''));
-      p.appendChild(el('b', null, (r.t ? r.t + '  ' : '') + r.from + (r.to ? ' \u2192 ' + r.to : '') + ': '));
-      p.appendChild(document.createTextNode(r.msg));
-      det.appendChild(p);
-    });
-    root.appendChild(det);
-  }
-
+  img.src = sc.image;
+  img.alt = sc.imageAlt;
+  root.appendChild(img);
+}
+function logCard(root, run) {
+  if (!run.log.length) return;
+  root.appendChild(el('h2', 'sec-head', 'Your log so far'));
+  var card = el('div', 'card');
+  run.log.forEach(function (entry, li) {
+    var p = el('p', 'scen-log-line', (li + 1) + '. ' + entry.label + ' — ' + entry.pick);
+    card.appendChild(p);
+  });
+  root.appendChild(card);
+}
+function quitButton(root) {
   var quit = el('div', 'drill-cta');
   var qb = el('button', 'btn ghost block press', 'Quit run');
   qb.type = 'button';
@@ -1948,170 +1860,237 @@ function renderScenarioRun(root) {
   quit.appendChild(qb);
   root.appendChild(quit);
 }
-function scenHeardLines(run, beforePos) {
-  var out = [];
-  Object.keys(run.heard || {}).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
-    if (beforePos == null || k < beforePos) out = out.concat(run.heard[k]);
+function optButtons(root, step, onPick) {
+  var opts = el('div', 'call-opts');
+  step.opts.forEach(function (opt) {
+    var b = el('button', 'call-opt press' + (step.cat ? ' opt-' + step.cat : '')); b.type = 'button';
+    b.textContent = opt;
+    b.addEventListener('click', function () { onPick(opt); });
+    opts.appendChild(b);
   });
-  return out;
+  root.appendChild(opts);
 }
-function scenFindLog(run, label) {
-  for (var i = 0; i < run.log.length; i++) if (run.log[i].label === label) return run.log[i];
-  return null;
+
+function renderScenarioRun(root) {
+  var run = state.scenRun;
+  var sc = SCENARIOS[run.scen];
+  var steps = scenSteps(sc);
+  if (run.pos >= steps.length) { renderScenarioReport(root); return; }
+  var step = steps[run.pos];
+
+  runHead(root, 'Scenarios', sc.title, run.pos, steps.length);
+  dispatchCard(root, sc);
+  if (run.pos === 0) {
+    var nar = el('div', 'card call-narr');
+    nar.innerHTML = '<p></p>';
+    nar.querySelector('p').textContent = sc.arrival;
+    root.appendChild(nar);
+  }
+  root.appendChild(el('h2', 'sec-head', step.label));
+  var qcard = el('div', 'card');
+  qcard.innerHTML = '<p style="margin:0"></p>';
+  qcard.querySelector('p').textContent = step.q;
+  root.appendChild(qcard);
+  optButtons(root, step, function (opt) {
+    scenLog(run, step.label, opt);
+    run.pos++;
+    render(); window.scrollTo(0, 0);
+  });
+  logCard(root, run);
+  quitButton(root);
 }
-function scenSection(root, title, bodyText) {
-  root.appendChild(el('h2', 'sec-head', title));
-  var card = el('div', 'card');
-  var p = el('p', null, null);
-  p.style.margin = '0';
-  p.textContent = bodyText;
-  card.appendChild(p);
-  root.appendChild(card);
+
+function debriefGrid(root, yourTitle, yourLines, modelTitle, modelBlocks) {
+  var grid = el('div', 'scen-debrief-grid');
+  var yours = el('div', 'card scen-debrief-col');
+  yours.appendChild(el('h3', null, yourTitle));
+  yourLines.forEach(function (line, li) {
+    yours.appendChild(el('p', 'scen-log-line', (li + 1) + '. ' + line));
+  });
+  grid.appendChild(yours);
+  var model = el('div', 'card scen-debrief-col model-col');
+  model.appendChild(el('h3', null, modelTitle));
+  modelBlocks.forEach(function (block) {
+    if (block.h) model.appendChild(el('h4', null, block.h));
+    model.appendChild(el('p', 'scen-model-line', block.t));
+  });
+  grid.appendChild(model);
+  root.appendChild(grid);
 }
-function renderScenarioReport(root) {
-  var run = state.scenRun, sc = SCENARIOS[run.scen];
-  if (!run.reported) { store.games.scen.plays++; saveStore(); run.reported = true; }
-
-  var head = el('div', 'view-head animate-fade-in');
-  head.innerHTML = '<span class="kicker">Debrief</span><h2>' + sc.title + ' \u2014 debrief</h2>'
-    + '<p>What you did, organized the way the On Scene Report deck teaches it, checked against the Phoenix MPs.</p>';
-  root.appendChild(head);
-
-  var checked = run.log.filter(function (e) { return e.hasBest && !e.listen; });
-  var listened = run.log.filter(function (e) { return e.listen; });
-  if (checked.length) {
-    var hits = checked.filter(function (e) { return e.matched; }).length;
-    if (!run.bestSaved) {
-      run.bestSaved = true;
-      store.scenBest = store.scenBest || {};
-      var pctS = Math.round(hits / checked.length * 100), sid = sc.id || String(run.scen);
-      if (!(store.scenBest[sid] >= pctS)) store.scenBest[sid] = pctS;
-      saveStore();
-    }
-    root.appendChild(el('h2', 'sec-head', 'MP check'));
-    var sum = el('div', 'card mp-summary');
-    sum.innerHTML = '<b class="tabular">' + hits + ' of ' + checked.length + '</b><span>calls matched the MP</span>';
-    root.appendChild(sum);
-    checked.filter(function (e) { return !e.matched; }).forEach(function (e) {
-      var c = el('div', 'card mp-miss');
-      c.appendChild(el('h4', null, e.label));
-      var y = el('p'); y.innerHTML = '<b>You:</b> '; y.appendChild(document.createTextNode(e.pick)); c.appendChild(y);
-      var b = el('p'); b.innerHTML = '<b>MP:</b> '; b.appendChild(document.createTextNode(e.bestText)); c.appendChild(b);
-      c.appendChild(el('p', 'mp-text', e.mp));
-      root.appendChild(c);
-    });
-  }
-
-  if (listened.length) {
-    var lh = listened.filter(function (e) { return e.matched; }).length;
-    root.appendChild(el('h2', 'sec-head', 'Radio check'));
-    var ls = el('div', 'card mp-summary');
-    ls.innerHTML = '<b class="tabular">' + lh + ' of ' + listened.length + '</b><span>updates you read right from the radio</span>';
-    root.appendChild(ls);
-  }
-  function pickText(label) {
-    var e = scenFindLog(run, label);
-    return e ? e.pick : 'Not picked.';
-  }
-  scenSection(root, 'Fireground factors', pickText('Fireground factors'));
-  scenSection(root, 'Risk profile', pickText('Risk profile'));
-  scenSection(root, 'Strategy', pickText('Strategy'));
-  scenSection(root, 'Incident action plan', pickText('Incident action plan'));
-  scenSection(root, 'Tactical priorities', pickText('Tactical priorities'));
-  scenSection(root, 'On-scene report', pickText('On-scene report'));
-  if (scenFindLog(run, 'Follow-up report')) scenSection(root, 'Follow-up report', pickText('Follow-up report'));
-  scenSection(root, 'Initial 3 & 1', pickText('Initial 3 & 1'));
-
-  function pickLatest(labels) {
-    var found = null;
-    run.log.forEach(function (e) { if (labels.indexOf(e.label) >= 0) found = e; });
-    return found ? found.pick : 'Not picked.';
-  }
-  scenSection(root, 'Victim status', pickLatest(['Victim status', 'Victim status (update)']));
-  scenSection(root, 'What\u2019s happening inside?', pickLatest(['What\u2019s happening inside?', 'What\u2019s happening inside? (update)']));
-
-  root.appendChild(el('h2', 'sec-head', 'The 3 clears'));
-  ['All Clear', 'Fire Control', 'Loss Stopped'].forEach(function (clear) {
-    var card = el('div', 'card');
-    var h = el('h4', null, clear);
-    h.style.margin = '0 0 8px';
-    card.appendChild(h);
-    var found = false;
-    run.log.forEach(function (entry) {
-      if (entry.clears.indexOf(clear) >= 0) {
-        found = true;
-        var p = el('p', null, null);
-        p.style.margin = '0 0 6px';
-        p.style.fontSize = '14px';
-        p.textContent = (entry.unit || entry.label) + ' \u2014 ' + entry.pick;
-        card.appendChild(p);
-      }
-    });
-    if (!found) {
-      var none = el('p', null, null);
-      none.style.margin = '0';
-      none.style.fontSize = '14px';
-      none.style.color = 'var(--th-ink-2)';
-      none.textContent = 'Nothing assigned to this.';
-      card.appendChild(none);
-    }
-    root.appendChild(card);
-  });
-
-  scenSection(root, 'Crew of 4', pickText('Crew of 4'));
-
-  root.appendChild(el('h2', 'sec-head', 'Other units'));
-  var unitsCard = el('div', 'card');
-  var anyUnit = false;
-  run.log.forEach(function (entry) {
-    if (entry.unit) {
-      anyUnit = true;
-      var p = el('p', null, null);
-      p.style.margin = '0 0 6px';
-      p.style.fontSize = '14px';
-      p.textContent = entry.unit + ' \u2014 ' + entry.pick;
-      unitsCard.appendChild(p);
-    }
-  });
-  if (!anyUnit) {
-    var nu = el('p', null, null);
-    nu.style.margin = '0';
-    nu.style.fontSize = '14px';
-    nu.textContent = 'No other units assigned.';
-    unitsCard.appendChild(nu);
-  }
-  root.appendChild(unitsCard);
-
-  var allRadio = scenHeardLines(run, null);
-  if (allRadio.length) {
-    root.appendChild(el('h2', 'sec-head', 'Radio traffic you worked from'));
-    var rc = el('div', 'card radio-log');
-    allRadio.forEach(function (r) {
-      var p = el('p', 'radio-line' + (r.emer ? ' emer' : ''));
-      p.appendChild(el('b', null, (r.t ? r.t + '  ' : '') + r.from + (r.to ? ' \u2192 ' + r.to : '') + ': '));
-      p.appendChild(document.createTextNode(r.msg));
-      rc.appendChild(p);
-    });
-    root.appendChild(rc);
-  }
-  root.appendChild(el('h2', 'sec-head', 'Everything, in order'));
-  var allCard = el('div', 'card');
-  run.log.forEach(function (entry, li) {
-    var p = el('p', null, null);
-    p.style.margin = '0 0 6px';
-    p.style.fontSize = '14px';
-    p.textContent = (li + 1) + '. ' + entry.label + ' \u2014 ' + entry.pick;
-    allCard.appendChild(p);
-  });
-  root.appendChild(allCard);
-
+function debriefCta(root, againFn) {
   var cta = el('div', 'drill-cta');
   var again = el('button', 'btn block press', 'Run it again'); again.type = 'button';
-  again.addEventListener('click', function () { startScenRun(run.scen); });
+  again.addEventListener('click', againFn);
   var back = el('button', 'btn ghost block press', 'Back to Scenarios'); back.type = 'button';
   back.addEventListener('click', endScenRun);
   cta.appendChild(again); cta.appendChild(back);
   root.appendChild(cta);
+}
+
+function renderScenarioReport(root) {
+  var run = state.scenRun, sc = SCENARIOS[run.scen];
+  if (!run.reported) { store.games.scen.plays++; saveStore(); run.reported = true; }
+  var head = el('div', 'view-head animate-fade-in');
+  head.innerHTML = '<span class="kicker">Debrief</span><h2></h2>'
+    + '<p>Review, not a grade. Your picks on one side, the model traffic on the other.</p>';
+  head.querySelector('h2').textContent = sc.title + ' — debrief';
+  root.appendChild(head);
+  var img = document.createElement('img');
+  img.className = 'scen-img';
+  img.src = sc.image;
+  img.alt = sc.imageAlt;
+  root.appendChild(img);
+  debriefGrid(root, 'Your run',
+    run.log.map(function (e) { return e.label + ' — ' + e.pick; }),
+    'Model traffic',
+    [
+      { h: 'On-scene report', t: sc.modelReport },
+      { h: 'Continuation', t: sc.modelContinuation }
+    ]);
+  var foot = el('p', 'scen-debrief-foot', 'Model report written from the photo — deck gives the format, not answers.');
+  root.appendChild(foot);
+  debriefCta(root, function () { startScenRun(run.scen); });
+}
+
+/* ---------------- Bird Dogging ---------------- */
+function startBirdRun(i) {
+  state.birdRun = { scen: i, pos: 0, log: [], reported: false };
+  state.scenRun = null;
+  touchDay();
+  render();
+  window.scrollTo(0, 0);
+}
+var BIRD_KIND_OPTS = [
+  'Nothing showing — going in to look inside',
+  'Smoke showing',
+  'Working fire',
+  'Fully involved'
+];
+var BIRD_HOSE_OPTS = [
+  '1¾-inch line',
+  '2-inch line',
+  'Extended lay (1¾-inch)',
+  'Water spray can — contents fire / nothing showing, go in with the can, then check for extension'
+];
+function birdSteps(sc) {
+  return [
+    { label: 'What kind of fire?', q: 'You are portable to Command. Give the first report — what kind of fire is it?', opts: BIRD_KIND_OPTS },
+    { label: 'Truck position', q: 'Where do you want the truck? Tap a position on the lot.', map: true },
+    { label: 'Hose', q: 'What hose are you taking?', opts: BIRD_HOSE_OPTS },
+    { label: 'Primary all clear', q: 'Radio update — primary search:', opts: [
+      'Command, Engine 13 portable: primary all clear in ' + sc.area + '.',
+      'Command, Engine 13 portable: still searching ' + sc.area + '.',
+      'Command, Engine 13 portable: primary all clear, starting secondary.',
+      'Command, Engine 13 portable: victim found, removing now.'
+    ] },
+    { label: 'Fire control', q: 'Radio update — fire control:', opts: [
+      'Command, Engine 13 portable: fire control — main body knocked down.',
+      'Command, Engine 13 portable: still working on knockdown.',
+      'Command, Engine 13 portable: fire control, checking for extension.',
+      'Command, Engine 13 portable: loss stopped.'
+    ] },
+    { label: 'Extension', q: 'Where are you checking for extension?', opts: sc.extension },
+    { label: 'Loss stopped', q: 'Radio update — loss stopped:', opts: [
+      'Command, Engine 13 portable: loss stopped — extension checked, overhaul underway.',
+      'Command, Engine 13 portable: loss stopped.',
+      'Command, Engine 13 portable: still overhauling, loss not stopped yet.',
+      'Command, Engine 13 portable: fire control.'
+    ] }
+  ];
+}
+
+/* Top-down lot diagram: building, parking lot, street, tappable
+   truck positions (A front / B side / C rear / D side / street). */
+function birdMap(root, sc, onPick) {
+  var wrap = el('div', 'bird-map');
+  wrap.innerHTML =
+    '<svg viewBox="0 0 360 300" role="img" aria-label="Top-down lot diagram">'
+    + '<rect x="0" y="0" width="360" height="300" class="bird-ground"/>'
+    + '<rect x="0" y="248" width="360" height="52" class="bird-street"/>'
+    + '<line x1="0" y1="274" x2="360" y2="274" class="bird-street-line"/>'
+    + '<rect x="30" y="150" width="300" height="92" class="bird-lot"/>'
+    + '<rect x="105" y="34" width="150" height="104" class="bird-building"/>'
+    + '<text x="180" y="82" text-anchor="middle" class="bird-map-text"></text>'
+    + '<text x="180" y="104" text-anchor="middle" class="bird-map-sub bird-map-sub-light">C SIDE (REAR)</text>'
+    + '<text x="180" y="162" text-anchor="middle" class="bird-map-sub">A SIDE (FRONT) · PARKING LOT</text>'
+    + '<text x="180" y="292" text-anchor="middle" class="bird-map-sub bird-map-sub-light">STREET</text>'
+    + '</svg>';
+  wrap.querySelector('.bird-map-text').textContent = sc.mapLabel;
+  var points = [
+    { t: 'Front — A side, in the lot', x: 50, y: 66 },
+    { t: 'Side B', x: 12, y: 29 },
+    { t: 'Rear — C side', x: 50, y: 6 },
+    { t: 'Side D', x: 88, y: 29 },
+    { t: 'Street — stay out front', x: 50, y: 91 }
+  ];
+  points.forEach(function (pt) {
+    var b = el('button', 'bird-point press'); b.type = 'button';
+    b.style.left = pt.x + '%';
+    b.style.top = pt.y + '%';
+    b.textContent = pt.t;
+    b.setAttribute('aria-label', 'Truck position: ' + pt.t);
+    b.addEventListener('click', function () { onPick(pt.t); });
+    wrap.appendChild(b);
+  });
+  root.appendChild(wrap);
+  var stay = el('div', 'call-opts');
+  var sb = el('button', 'call-opt press', 'Stay where you are'); sb.type = 'button';
+  sb.addEventListener('click', function () { onPick('Stay where you are'); });
+  stay.appendChild(sb);
+  root.appendChild(stay);
+}
+
+function renderBirdRun(root) {
+  var run = state.birdRun;
+  var sc = BIRD_DOGGING[run.scen];
+  var steps = birdSteps(sc);
+  if (run.pos >= steps.length) { renderBirdReport(root); return; }
+  var step = steps[run.pos];
+
+  runHead(root, 'Bird Dogging', sc.title, run.pos, steps.length);
+  dispatchCard(root, sc);
+  if (run.pos === 0) {
+    var nar = el('div', 'card call-narr');
+    nar.innerHTML = '<p></p>';
+    nar.querySelector('p').textContent = sc.arrival;
+    root.appendChild(nar);
+  }
+  root.appendChild(el('h2', 'sec-head', step.label));
+  var qcard = el('div', 'card');
+  qcard.innerHTML = '<p style="margin:0"></p>';
+  qcard.querySelector('p').textContent = step.q;
+  root.appendChild(qcard);
+  function pick(opt) {
+    scenLog(run, step.label, opt);
+    run.pos++;
+    render(); window.scrollTo(0, 0);
+  }
+  if (step.map) birdMap(root, sc, pick);
+  else optButtons(root, step, pick);
+  logCard(root, run);
+  quitButton(root);
+}
+
+function renderBirdReport(root) {
+  var run = state.birdRun, sc = BIRD_DOGGING[run.scen];
+  if (!run.reported) { store.games.bird.plays++; saveStore(); run.reported = true; }
+  var head = el('div', 'view-head animate-fade-in');
+  head.innerHTML = '<span class="kicker">Debrief</span><h2></h2>'
+    + '<p>Review, not a grade. Your traffic on one side, the model traffic on the other.</p>';
+  head.querySelector('h2').textContent = sc.title + ' — debrief';
+  root.appendChild(head);
+  var img = document.createElement('img');
+  img.className = 'scen-img';
+  img.src = sc.image;
+  img.alt = sc.imageAlt;
+  root.appendChild(img);
+  debriefGrid(root, 'Your traffic',
+    run.log.map(function (e) { return e.label + ' — ' + e.pick; }),
+    'Model traffic',
+    sc.modelTraffic.map(function (t) { return { t: t }; }));
+  var foot = el('p', 'scen-debrief-foot', 'Model report written from the photo — deck gives the format, not answers.');
+  root.appendChild(foot);
+  debriefCta(root, function () { startBirdRun(run.scen); });
 }
 function scopeLabel(sc) {
   return sc.type === 'all' ? 'All topics' : 'Topic ' + TOPICS[sc.n].n + ' \u00b7 ' + TOPICS[sc.n].title;
@@ -2799,7 +2778,7 @@ document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cl
    and the installed app no longer closes on Back. A running drill, exam or game adds
    "/run": Back leaves it (with the usual confirm) instead of leaving the app. */
 var TABS_OK = { home: 1, study: 1, games: 1, scenarios: 1, progress: 1, nfpa1700: 1, ulfsri: 1 };
-function anyRun() { return !!(state.sess || state.examRun || state.calcRun || state.scenRun || state.callRun || state.checkRun || state.ecgRun || state.radioRun); }
+function anyRun() { return !!(state.sess || state.examRun || state.calcRun || state.scenRun || state.birdRun || state.callRun || state.checkRun || state.ecgRun || state.radioRun); }
 function navHash() {
   var h = '#/' + state.tab, st = state.study;
   if (state.tab === 'study') {

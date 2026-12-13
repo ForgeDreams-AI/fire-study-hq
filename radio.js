@@ -64,13 +64,10 @@ function gradeRadio(kind, text) {
   return { found: found, outOfOrder: outOfOrder, score: Math.max(0, score), words: t.trim().split(/\s+/).filter(Boolean).length };
 }
 
-/* The scenario's own MP-checked report, when it has one, is the model answer. */
+/* The scenario's authored model report (scenarios.js, from the On Scene
+   Report deck format) is the model answer. */
 function radioModel(sc, kind) {
-  var label = kind === 'onscene' ? 'On-scene report' : 'Follow-up report';
-  var st = (sc.steps || []).filter(function (s) { return s.label === label; })[0];
-  if (!st || typeof st.best !== 'number' || !st.opts) return null;
-  var o = st.opts[st.best];
-  return typeof o === 'string' ? o : o && o.t;
+  return (kind === 'onscene' ? sc.modelReport : sc.modelContinuation) || null;
 }
 
 function startRadioRun(kind) {
@@ -180,7 +177,7 @@ function renderRadioView(root) {
     root.appendChild(list);
     var model = radioModel(sc, run.kind);
     if (model) {
-      root.appendChild(el('h2', 'sec-head', 'This scenario\u2019s model report (MP-checked)'));
+      root.appendChild(el('h2', 'sec-head', 'This scenario\u2019s model report'));
       var mc = el('div', 'mp-check note'); mc.appendChild(el('p', 'mp-text', model)); root.appendChild(mc);
     }
     root.appendChild(el('p', 'src-note', 'Checked against: ' + F.src + '. The checker looks for each element’s key words; your captain is the final judge of how it sounds.'));

@@ -13,7 +13,7 @@ Live: https://forgedreams-ai.github.io/fire-study-hq/
 
 - **Study:** about 1,435 multiple-choice cards in four sections (Academy, Probation, Medical, Paramedic), with spaced repetition: a card comes back after 1, 3, 7, 14, 30, 60 and 120 days, and a miss starts it over.
 - **Today card:** what's due plus the next topic on the recruit's stage (Academy, Probation, Paramedic prep).
-- **Scenarios:** 17 picture-based fireground scenarios. Each call is checked against the Phoenix M.P.s.
+- **Scenarios:** 12 on-scene report scenarios + 10 bird dogging scenes from the On Scene Report deck. Just options, no grading — the debrief puts your picks beside the model report.
 - **Exams:** a timed paramedic candidate simulation (150 questions, 3 hours, 70%), plus academy, probation and EMT exams. An exam in progress is saved after every answer and can be resumed.
 - **Skills & checklists:** skill sheets, station routines and probation sign-offs, with a step-order quiz and officer sign-off.
 - **Games:** Flashcards, Blitz, Weak Spots, Run the Call, Math (drug calculations and scores), ECG rhythms.
@@ -26,7 +26,7 @@ Live: https://forgedreams-ai.github.io/fire-study-hq/
 | `index.html` | The page shell. Loads the scripts below with `defer`, plus a Content Security Policy. |
 | `app.js` | The app: storage and spaced repetition, routing, every screen, exams, math, scenarios engine. |
 | `data.js` | All study cards (`TOPICS`), sections, diagrams and Run the Call cases (`MED_SCENARIOS`). |
-| `scenarios.js` | The 17 picture scenarios. Loaded by `app.js` after the first screen shows. |
+| `scenarios.js`, `birddogging.js` | The 12 on-scene report scenarios and 10 bird dogging scenes. Loaded by `app.js` after the first screen shows. |
 | `checklists.js`, `checklists-ui.js` | Skill sheets and probation checklists, and their screens. |
 | `ecg.js` | ECG rhythm trainer (strips drawn from a beat model). |
 | `pwa.js` | Install, reminder, backup/restore, captain summary, service-worker registration and the update prompt. |
@@ -36,8 +36,6 @@ Live: https://forgedreams-ai.github.io/fire-study-hq/
 | `build/` | Source texts the content was written from (Phoenix SOPs and M.P.s, the 2026 recruit study packet). Not loaded by the app. |
 | `CONTENT-CHANGES.md` | Every factual content change, for instructor review, plus open questions for PFD. |
 | `tools/check.js` | Pre-deploy checks (also run by GitHub Actions on every push). |
-| `assets/scenarios/inside/` | CC0 interior photos with smoke and fire added (see CREDITS.md; rebuild with `tools/bake-inside.js`). |
-| `scenes.js` | Drawn interior views for scenarios (door, hallway, fire room, bedroom, stairs) — SVG, no image files. |
 | `tools/mp-coverage.js`, `tools/merge-cards.js`, `tools/verify-quotes.js` | M.P. coverage report; merge card batches from `build/new-cards/` into data.js; check every quoted phrase against its M.P. text. |
 | `tools/mp-watch.js`, `build/mp-index.json` | Weekly M.P. watcher: compares Phoenix's policies page with the saved revision dates and lists the cards that cite any revised M.P. |
 
