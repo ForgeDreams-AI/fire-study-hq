@@ -623,7 +623,7 @@ function renderHome(root) {
   grid.appendChild(vids);
   var scen = el('button', 'hub-tile hub-tile-wide press'); scen.type = 'button';
   scen.innerHTML = '<span class="hub-ico">' + icon('target', 30) + '</span>'
-    + '<span class="hub-t"><b>Scenarios</b><small>On-scene reports + bird dogging from Sets &amp; Reps</small></span>'
+    + '<span class="hub-t"><b>Scenarios</b><small>On-scene reports + Gallardo bird dogging</small></span>'
     + (typeof SCENARIOS !== 'undefined' && typeof BIRD_DOGGING !== 'undefined' ? '<span class="hub-meta tabular">' + SCENARIOS.length + ' + ' + BIRD_DOGGING.length + ' scenes</span>' : '')
     + '<span class="cc-go">' + icon('chevL', 22) + '</span>';
   scen.addEventListener('click', function () { go('scenarios'); });
@@ -1655,7 +1655,8 @@ function renderCallScore(root) {
   // the run stays set (marked scored) until the user leaves this screen
 }
 /* ============================================================
-   SCENARIOS + BIRD DOGGING — On Scene Report PPT with Sets & Reps
+   SCENARIOS + BIRD DOGGING — On Scene Report scenarios,
+   Gallardo bird-dogging reps (aerial map → arrival view).
    No grading: every pick is just logged. Scenario runs walk the
    deck's model in order (factors → risk → strategy → tactical
    priorities → on-scene report → continuation → initial 3 & 1 →
@@ -1816,8 +1817,8 @@ function renderScenarios(root) {
   });
 
   root.appendChild(el('h2', 'sec-head', 'Bird Dogging'));
-  var sub2 = el('p', 'sec-sub', 'You are portable to Command, giving reports. Call the fire, place the truck, pick the hose, then work the benchmarks on the radio. '
-    + BIRD_DOGGING.length + ' scenes · played ' + store.games.bird.plays + ' time' + (store.games.bird.plays === 1 ? '' : 's'));
+  var sub2 = el('p', 'sec-sub', 'You are portable to Command, giving reports. Gallardo reps: read the aerial, place the truck, then call the fire from the arrival view, pick the hose, and work the benchmarks on the radio. '
+    + BIRD_DOGGING.length + ' reps · played ' + store.games.bird.plays + ' time' + (store.games.bird.plays === 1 ? '' : 's'));
   root.appendChild(sub2);
   BIRD_DOGGING.forEach(function (sc, i) {
     root.appendChild(scenTile(sc, i, birdSteps(sc).length, function () { startBirdRun(i); }));
@@ -1974,8 +1975,8 @@ var BIRD_HOSE_OPTS = [
 ];
 function birdSteps(sc) {
   return [
+    { label: 'Truck position', q: 'Where do you want the truck? Tap a position on the ' + (sc.maps ? 'aerial.' : 'lot.'), map: true },
     { label: 'What kind of fire?', q: 'You are portable to Command. Give the first report — what kind of fire is it?', opts: BIRD_KIND_OPTS },
-    { label: 'Truck position', q: 'Where do you want the truck? Tap a position on the lot.', map: true },
     { label: 'Hose', q: 'What hose are you taking?', opts: BIRD_HOSE_OPTS },
     { label: 'Primary all clear', q: 'Radio update — primary search:', opts: [
       'Command, Engine 13 portable: primary all clear in ' + sc.area + '.',
@@ -1999,40 +2000,59 @@ function birdSteps(sc) {
   ];
 }
 
-/* Top-down lot diagram: building, parking lot, street, tappable
-   truck positions (A front / B side / C rear / D side / street). */
-function birdMap(root, sc, onPick) {
-  var wrap = el('div', 'bird-map');
-  wrap.innerHTML =
-    '<svg viewBox="0 0 360 300" role="img" aria-label="Top-down lot diagram">'
-    + '<rect x="0" y="0" width="360" height="300" class="bird-ground"/>'
-    + '<rect x="0" y="248" width="360" height="52" class="bird-street"/>'
-    + '<line x1="0" y1="274" x2="360" y2="274" class="bird-street-line"/>'
-    + '<rect x="30" y="150" width="300" height="92" class="bird-lot"/>'
-    + '<rect x="105" y="34" width="150" height="104" class="bird-building"/>'
-    + '<text x="180" y="82" text-anchor="middle" class="bird-map-text"></text>'
-    + '<text x="180" y="104" text-anchor="middle" class="bird-map-sub bird-map-sub-light">C SIDE (REAR)</text>'
-    + '<text x="180" y="162" text-anchor="middle" class="bird-map-sub">A SIDE (FRONT) · PARKING LOT</text>'
-    + '<text x="180" y="292" text-anchor="middle" class="bird-map-sub bird-map-sub-light">STREET</text>'
-    + '</svg>';
-  wrap.querySelector('.bird-map-text').textContent = sc.mapLabel;
-  var points = [
-    { t: 'Front — A side, in the lot', x: 50, y: 66 },
-    { t: 'Side B', x: 12, y: 29 },
-    { t: 'Rear — C side', x: 50, y: 6 },
-    { t: 'Side D', x: 88, y: 29 },
-    { t: 'Street — stay out front', x: 50, y: 91 }
-  ];
+/* Truck placement: Gallardo reps show the deck's aerial map(s)
+   full-width (rep C: wide, then zoom) with tappable positions
+   overlaid on the last aerial. The two On Scene reps have no
+   aerial in their deck, so they get the schematic lot diagram.
+   Positions: A front / B side / C rear / D side / street,
+   plus "Stay where you are" below the map. */
+function birdPointButtons(wrap, points, onPick) {
   points.forEach(function (pt) {
     var b = el('button', 'bird-point press'); b.type = 'button';
     b.style.left = pt.x + '%';
     b.style.top = pt.y + '%';
-    b.textContent = pt.t;
+    b.textContent = pt.s || pt.t;
     b.setAttribute('aria-label', 'Truck position: ' + pt.t);
     b.addEventListener('click', function () { onPick(pt.t); });
     wrap.appendChild(b);
   });
-  root.appendChild(wrap);
+}
+function birdMap(root, sc, onPick) {
+  if (sc.maps) {
+    sc.maps.forEach(function (m, mi) {
+      var wrap = el('div', 'bird-map bird-aerial');
+      var img = document.createElement('img');
+      img.src = m.image;
+      img.alt = m.alt;
+      wrap.appendChild(img);
+      if (m.points) birdPointButtons(wrap, m.points, onPick);
+      root.appendChild(wrap);
+      if (m.caption) root.appendChild(el('p', 'bird-map-cap', m.caption));
+    });
+  } else {
+    var wrap = el('div', 'bird-map');
+    wrap.innerHTML =
+      '<svg viewBox="0 0 360 300" role="img" aria-label="Top-down lot diagram">'
+      + '<rect x="0" y="0" width="360" height="300" class="bird-ground"/>'
+      + '<rect x="0" y="248" width="360" height="52" class="bird-street"/>'
+      + '<line x1="0" y1="274" x2="360" y2="274" class="bird-street-line"/>'
+      + '<rect x="30" y="150" width="300" height="92" class="bird-lot"/>'
+      + '<rect x="105" y="34" width="150" height="104" class="bird-building"/>'
+      + '<text x="180" y="82" text-anchor="middle" class="bird-map-text"></text>'
+      + '<text x="180" y="104" text-anchor="middle" class="bird-map-sub bird-map-sub-light">C SIDE (REAR)</text>'
+      + '<text x="180" y="162" text-anchor="middle" class="bird-map-sub">A SIDE (FRONT) \u00b7 PARKING LOT</text>'
+      + '<text x="180" y="292" text-anchor="middle" class="bird-map-sub bird-map-sub-light">STREET</text>'
+      + '</svg>';
+    wrap.querySelector('.bird-map-text').textContent = sc.mapLabel;
+    birdPointButtons(wrap, [
+      { t: 'Front \u2014 A side, in the lot', x: 50, y: 66 },
+      { t: 'Side B', x: 12, y: 29 },
+      { t: 'Rear \u2014 C side', x: 50, y: 6 },
+      { t: 'Side D', x: 88, y: 29 },
+      { t: 'Street \u2014 stay out front', x: 50, y: 91 }
+    ], onPick);
+    root.appendChild(wrap);
+  }
   var stay = el('div', 'call-opts');
   var sb = el('button', 'call-opt press', 'Stay where you are'); sb.type = 'button';
   sb.addEventListener('click', function () { onPick('Stay where you are'); });
@@ -2048,12 +2068,27 @@ function renderBirdRun(root) {
   var step = steps[run.pos];
 
   runHead(root, 'Bird Dogging', sc.title, run.pos, steps.length);
-  dispatchCard(root, sc);
-  if (run.pos === 0) {
-    var nar = el('div', 'card call-narr');
-    nar.innerHTML = '<p></p>';
-    nar.querySelector('p').textContent = sc.arrival;
-    root.appendChild(nar);
+  if (step.map) {
+    /* Placement comes first, off the aerial alone — the arrival
+       view (and what is showing) is the next beat. */
+    var disp = el('div', 'call-dispatch');
+    disp.innerHTML = '<span class="call-dispatch-tag">DISPATCH</span><p></p>';
+    disp.querySelector('p').textContent = sc.dispatch;
+    root.appendChild(disp);
+    if (sc.mapNote) {
+      var note = el('div', 'card call-narr');
+      note.innerHTML = '<p></p>';
+      note.querySelector('p').textContent = sc.mapNote;
+      root.appendChild(note);
+    }
+  } else {
+    dispatchCard(root, sc);
+    if (run.pos === 1) {
+      var nar = el('div', 'card call-narr');
+      nar.innerHTML = '<p></p>';
+      nar.querySelector('p').textContent = sc.arrival;
+      root.appendChild(nar);
+    }
   }
   root.appendChild(el('h2', 'sec-head', step.label));
   var qcard = el('div', 'card');
@@ -2088,7 +2123,7 @@ function renderBirdReport(root) {
     run.log.map(function (e) { return e.label + ' — ' + e.pick; }),
     'Model traffic',
     sc.modelTraffic.map(function (t) { return { t: t }; }));
-  var foot = el('p', 'scen-debrief-foot', 'Model report written from the photo — deck gives the format, not answers.');
+  var foot = el('p', 'scen-debrief-foot', 'Model traffic is authored from what is visible in the aerial and arrival view — the decks give the scenes, not answers. The colored dots on the Gallardo aerials are unlabeled in the deck.');
   root.appendChild(foot);
   debriefCta(root, function () { startBirdRun(run.scen); });
 }

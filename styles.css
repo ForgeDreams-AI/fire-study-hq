@@ -765,6 +765,8 @@ html { -webkit-tap-highlight-color: transparent; }
 /* ---------- Bird dogging lot map ---------- */
 .bird-map { position: relative; margin: 4px 0 14px; border: 1px solid var(--th-line); border-radius: 14px; overflow: hidden; background: var(--th-surface-2); }
 .bird-map svg { display: block; width: 100%; height: auto; }
+.bird-aerial img { display: block; width: 100%; height: auto; }
+.bird-map-cap { margin: -8px 2px 14px; font-size: 13.5px; color: var(--th-ink-2); }
 .bird-ground { fill: #7d9b6a; }
 .bird-lot { fill: #b9b3a4; }
 .bird-building { fill: #8a4b3a; stroke: #5d3125; stroke-width: 2; }

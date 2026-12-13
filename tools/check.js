@@ -48,7 +48,10 @@ try {
   eval(read('scenarios.js') + ';global.SCENARIOS=SCENARIOS;');
   SCENARIOS.forEach(s => { if (!precached.has(s.image)) fail(`scenario "${s.title}" photo ${s.image} isn't in PRECACHE`); });
   eval(read('birddogging.js') + ';global.BIRD_DOGGING=BIRD_DOGGING;');
-  BIRD_DOGGING.forEach(s => { if (!precached.has(s.image)) fail(`bird dogging "${s.title}" photo ${s.image} isn't in PRECACHE`); });
+  BIRD_DOGGING.forEach(s => {
+    if (!precached.has(s.image)) fail(`bird dogging "${s.title}" photo ${s.image} isn't in PRECACHE`);
+    (s.maps || []).forEach(m => { if (!precached.has(m.image)) fail(`bird dogging "${s.title}" aerial ${m.image} isn't in PRECACHE`); });
+  });
 } catch (e) { fail('scenarios.js/birddogging.js failed to load: ' + e.message); }
 precached.forEach(u => { if (u !== './' && !fs.existsSync(path.join(ROOT, u))) fail(`PRECACHE lists ${u} but the file doesn't exist (install would fail)`); });
 

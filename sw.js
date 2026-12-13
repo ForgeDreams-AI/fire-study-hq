@@ -5,7 +5,7 @@
    VERSION must change on every deploy that touches an app file, or installed
    apps never see the update. Run `node tools/check.js` before pushing: it fails
    when app files changed without a bump. */
-var VERSION = 'fshq-v19';
+var VERSION = 'fshq-v20';
 var PRECACHE = [
   './',
   'index.html',
@@ -51,16 +51,25 @@ var PRECACHE = [
   'assets/scenarios/slide59-dumpster-cylinders.jpg',
   'assets/scenarios/slide61-manufactured-home.jpg',
   'assets/scenarios/slide64-church-basement.jpg',
-  'assets/birddogging/slide26-parking-garage-car.jpg',
-  'assets/birddogging/slide31-house-window.jpg',
-  'assets/birddogging/slide32-brick-house-smoke.jpg',
-  'assets/birddogging/slide35-two-story-house.jpg',
-  'assets/birddogging/slide38-apartment-balcony.jpg',
-  'assets/birddogging/slide40-apartment-building-6.jpg',
-  'assets/birddogging/slide44-antiques-smoke.jpg',
-  'assets/birddogging/slide46-strip-mall-light-smoke.jpg',
-  'assets/birddogging/slide66-coin-laundry.jpg',
-  'assets/birddogging/slide67-collision-nothing-showing.jpg'
+  'assets/birddogging/gallardo-four-story-complex-aerial.jpg',
+  'assets/birddogging/gallardo-four-story-complex-arrival.jpg',
+  'assets/birddogging/gallardo-macayos-aerial.jpg',
+  'assets/birddogging/gallardo-macayos-arrival.jpg',
+  'assets/birddogging/gallardo-palmaire-aerial.jpg',
+  'assets/birddogging/gallardo-palmaire-arrival.jpg',
+  'assets/birddogging/gallardo-phoenix-marketplace-aerial.jpg',
+  'assets/birddogging/gallardo-phoenix-marketplace-arrival.jpg',
+  'assets/birddogging/gallardo-romeros-aerial.jpg',
+  'assets/birddogging/gallardo-romeros-arrival.jpg',
+  'assets/birddogging/gallardo-sunnyside-aerial.jpg',
+  'assets/birddogging/gallardo-sunnyside-arrival.jpg',
+  'assets/birddogging/gallardo-two-story-house-aerial.jpg',
+  'assets/birddogging/gallardo-two-story-house-arrival.jpg',
+  'assets/birddogging/gallardo-woodridge-aerial-wide.jpg',
+  'assets/birddogging/gallardo-woodridge-aerial-zoom.jpg',
+  'assets/birddogging/gallardo-woodridge-arrival.jpg',
+  'assets/birddogging/onscene-slide12-fully-involved.jpg',
+  'assets/birddogging/onscene-slide26-parking-garage-car.jpg'
 ];
 self.addEventListener('install', function (e) {
   // No skipWaiting here: the page asks for it when the user taps Reload.
