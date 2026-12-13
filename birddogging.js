@@ -10,8 +10,8 @@
    traffic is authored from what is visible in the imagery
    only. NO GRADING: just options — he picks, the debrief
    shows the model traffic beside his log.
-   The colored dots on the Gallardo aerials are unlabeled in
-   the deck, so they are not labeled here either.
+   The colored dots on the Gallardo aerials are hydrants
+   (Anthony confirmed Dec 13, 2026) — legend under each aerial.
    Hose: PFD lines are 1¾-inch and 2-inch; an extended lay
    goes to a 1¾-inch line. No rule for choosing between them
    is stated — the model pull is one authored call, not a rule.
@@ -25,8 +25,8 @@ var BIRD_DOGGING = [
   {
     id: 'gallardo-romeros', slides: 'Gallardo slides 16–17',
     title: "Romero's — Nothing Showing",
-    sub: 'Gallardo slides 16–17 · Small restaurant, Van Buren × 27th Ave',
-    dispatch: 'Engine 13 dispatched: reported fire in a small restaurant at Van Buren and 27th Ave. You are portable to Command.',
+    sub: 'Small restaurant, Van Buren × 27th Ave',
+    dispatch: 'Engine 13 dispatched: reported fire in a small restaurant at Van Buren and 27th Ave.',
     mapNote: 'Aerial first: the restaurant is boxed on the corner lot. Where do you want the truck?',
     arrival: "A small 1-story restaurant with a red metal roof and a drive-thru lane. No smoke and no flame are showing from the building.",
     image: 'assets/birddogging/gallardo-romeros-arrival.jpg',
@@ -57,8 +57,8 @@ var BIRD_DOGGING = [
   {
     id: 'gallardo-macayos', slides: 'Gallardo slides 12–13',
     title: "Macayo's — Light Smoke",
-    sub: "Gallardo slides 12–13 · Restaurant, 48th Street × Warner Rd",
-    dispatch: "Engine 13 dispatched: reported smoke in a restaurant at 48th Street and Warner Rd. You are portable to Command.",
+    sub: "Restaurant, 48th Street × Warner Rd",
+    dispatch: "Engine 13 dispatched: reported smoke in a restaurant at 48th Street and Warner Rd.",
     mapNote: "Aerial first: Macayo's is labeled, main entrance east, patio north, loading dock west on 48th Street. Where do you want the truck?",
     arrival: 'A 1-story stucco restaurant with a raised center section and a patio on the right. Light smoke and haze are showing above the roof. No flame is visible, and nothing is showing from the doors or windows.',
     image: 'assets/birddogging/gallardo-macayos-arrival.jpg',
@@ -89,8 +89,8 @@ var BIRD_DOGGING = [
   {
     id: 'gallardo-phoenix-marketplace', slides: 'Gallardo slides 8–9',
     title: 'Phoenix Marketplace — Faint Smoke',
-    sub: 'Gallardo slides 8–9 · Big-box store, Thomas Rd × 67th Ave',
-    dispatch: 'Engine 13 dispatched: reported smoke in a large retail store at Thomas Rd and 67th Ave. You are portable to Command.',
+    sub: 'Big-box store, Thomas Rd × 67th Ave',
+    dispatch: 'Engine 13 dispatched: reported smoke in a large retail store at Thomas Rd and 67th Ave.',
     mapNote: 'Aerial first: a very large single-story box, main entrance east, loading docks northwest and south, trash compactor southwest. Where do you want the truck?',
     arrival: 'A long, low big-box store across a huge empty parking lot. Only faint wisps of smoke are showing above the roofline — easy to miss. No flame is visible.',
     image: 'assets/birddogging/gallardo-phoenix-marketplace-arrival.jpg',
@@ -121,8 +121,8 @@ var BIRD_DOGGING = [
   {
     id: 'gallardo-two-story-house', slides: 'Gallardo slides 1–2',
     title: '2-Story House — Heavy Smoke, Rear',
-    sub: 'Gallardo slides 1–2 · Large 2-story house, tight exposures',
-    dispatch: 'Engine 13 dispatched: reported house fire in a subdivision. You are portable to Command.',
+    sub: 'Large 2-story house, tight exposures',
+    dispatch: 'Engine 13 dispatched: reported house fire in a subdivision.',
     mapNote: 'Aerial first: the target house is boxed, curved street along the south side, pool west, tight houses both sides. Where do you want the truck?',
     arrival: 'A large 2-story house with a 2-car garage and tight exposures on both sides. Heavy black smoke is rising behind the rear roofline. No flame is visible from the front, and the front of the house shows nothing.',
     image: 'assets/birddogging/gallardo-two-story-house-arrival.jpg',
@@ -153,8 +153,8 @@ var BIRD_DOGGING = [
   {
     id: 'gallardo-woodridge', slides: 'Gallardo slides 5–7',
     title: 'Woodridge House — Heavy Smoke, Rear',
-    sub: 'Gallardo slides 5–7 · 1-story house, W Woodridge Dr, Bell Rd at the rear',
-    dispatch: 'Engine 13 dispatched: reported house fire on W Woodridge Dr, just north of Bell Rd. You are portable to Command.',
+    sub: '1-story house, W Woodridge Dr, Bell Rd at the rear',
+    dispatch: 'Engine 13 dispatched: reported house fire on W Woodridge Dr, just north of Bell Rd.',
     mapNote: 'Aerials first: wide neighborhood view, then the zoom — front on W Woodridge Dr, back lot line on Bell Rd, gated side yard. Where do you want the truck?',
     arrival: 'A 1-story ranch house with a 2-car garage, covered carport, gated side yard, and solar panels on the roof. Heavy black smoke is boiling from behind the rear roof. No flame is visible from the front.',
     image: 'assets/birddogging/gallardo-woodridge-arrival.jpg',
@@ -193,8 +193,8 @@ var BIRD_DOGGING = [
   {
     id: 'gallardo-sunnyside', slides: 'Gallardo slides 10–11',
     title: 'Sunnyside House — Obscured Front',
-    sub: 'Gallardo slides 10–11 · 1-story stone house, Sunnyside Ave × 23rd Ave',
-    dispatch: 'Engine 13 dispatched: reported house fire on Sunnyside Ave, east of 23rd Ave. You are portable to Command.',
+    sub: '1-story stone house, Sunnyside Ave × 23rd Ave',
+    dispatch: 'Engine 13 dispatched: reported house fire on Sunnyside Ave, east of 23rd Ave.',
     mapNote: 'Aerial first: the target house is boxed on the north side of Sunnyside Ave; the arrows show the approach south on 23rd Ave, then east on Sunnyside. Where do you want the truck?',
     arrival: 'A 1-story stone house largely hidden by mature trees. A heavy black smoke column is rising behind the rear roof, with haze across the whole roofline. No flame is visible, and the front is hard to read through the trees.',
     image: 'assets/birddogging/gallardo-sunnyside-arrival.jpg',
@@ -225,8 +225,8 @@ var BIRD_DOGGING = [
   {
     id: 'gallardo-four-story-complex', slides: 'Gallardo slides 3–4',
     title: '4-Story Complex — Upper Smoke',
-    sub: 'Gallardo slides 3–4 · 4-story complex around a courtyard, lots on three sides',
-    dispatch: 'Engine 13 dispatched: reported fire in a 4-story complex. You are portable to Command.',
+    sub: '4-story complex around a courtyard, lots on three sides',
+    dispatch: 'Engine 13 dispatched: reported fire in a 4-story complex.',
     mapNote: 'Aerial first: multi-wing 4-story complex around a courtyard pool, parking lots north, east, and south, curved street south. Where do you want the truck?',
     arrival: 'A 4-story building with exterior balcony corridors, seen from the parking lot. Diffuse dark smoke is showing across the roof and upper floors, with a wisp at an upper balcony. No flame is visible.',
     image: 'assets/birddogging/gallardo-four-story-complex-arrival.jpg',
@@ -257,8 +257,8 @@ var BIRD_DOGGING = [
   {
     id: 'gallardo-palmaire', slides: 'Gallardo slides 14–15',
     title: 'Palmaire Townhouse — Working Fire',
-    sub: 'Gallardo slides 14–15 · Attached 2-story units, W Palmaire Ave × N 54th Ave',
-    dispatch: 'Engine 13 dispatched: reported fire in a townhouse on W Palmaire Ave, west of N 54th Ave. You are portable to Command.',
+    sub: 'Attached 2-story units, W Palmaire Ave × N 54th Ave',
+    dispatch: 'Engine 13 dispatched: reported fire in a townhouse on W Palmaire Ave, west of N 54th Ave.',
     mapNote: 'Aerial first: the target unit is boxed in an attached row on W Palmaire Ave; the arrows show the approach north on 54th Ave, then west on Palmaire. Cluttered lots at the rear. Where do you want the truck?',
     arrival: 'A row of attached 2-story units. Flame is showing at a first-floor opening of the target unit, with a heavy black smoke column drifting over the row. Attached units are exposed on both sides.',
     image: 'assets/birddogging/gallardo-palmaire-arrival.jpg',
@@ -289,8 +289,8 @@ var BIRD_DOGGING = [
   {
     id: 'onscene-fully-involved', slides: 'On Scene Report slide 12',
     title: 'Apartments Over Garages — Fully Involved',
-    sub: 'On Scene Report slide 12 · Garage bay and floor above fully flaming (no aerial in that deck — schematic lot)',
-    dispatch: 'Engine 13 dispatched: reported apartment fire. You are portable to Command.',
+    sub: 'Garage bay and floor above fully flaming',
+    dispatch: 'Engine 13 dispatched: reported apartment fire.',
     mapNote: 'No aerial for this one — the On Scene Report deck has no maps, so this is a schematic lot. Where do you want the truck?',
     arrival: 'A 2-story apartment building over a row of garages. One garage bay is fully flaming and fire is rolling out of the floor above it, with heavy black smoke over the roof. The rest of the building is exposed.',
     image: 'assets/birddogging/onscene-slide12-fully-involved.jpg',
@@ -311,8 +311,8 @@ var BIRD_DOGGING = [
   {
     id: 'onscene-parking-garage-car', slides: 'On Scene Report slide 26',
     title: 'Parking Garage — Car Fire',
-    sub: 'On Scene Report slide 26 · Dispatched as car fire (1 Engine) (no aerial in that deck — schematic lot)',
-    dispatch: 'Dispatched as car fire (1 Engine). (Deck caption, slide 26.) You are portable to Command.',
+    sub: 'Car fire, 1 Engine',
+    dispatch: 'Dispatched as car fire (1 Engine).',
     mapNote: 'No aerial for this one — the On Scene Report deck has no maps, so this is a schematic lot. Where do you want the truck?',
     arrival: 'Inside a parking garage: one car burning between the columns, smoke banking down from the ceiling. Other cars are parked nearby. No people are visible.',
     image: 'assets/birddogging/onscene-slide26-parking-garage-car.jpg',

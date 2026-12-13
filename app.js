@@ -1728,30 +1728,23 @@ function scenSteps(sc) {
 function modelCard() {
   var card = el('div', 'card model-card');
   card.innerHTML = '<h3>The Model</h3>'
-    + '<p class="model-sub">On Scene Report deck — the framework every run walks.</p>'
     + '<h4>Fire Ground Factors</h4>'
-    + '<p>Building · Fire · Occupancy · Life Hazard · Arrangement · Resources</p>'
-    + '<p class="model-note">Building: construction, condition, attic characteristics. Fire: size, location, direction of travel. Life Hazard: number of occupants, location in relation to fire, time of fire effect on potential victims.</p>'
-    + '<h4>Risk Management Profile</h4>'
-    + '<p>Risk a lot to protect savable lives. Risk a little to protect savable property. Risk nothing to protect lives or property that is not savable.</p>'
-    + '<h4>Tactical Priorities</h4>'
-    + '<p>1. Life Safety &nbsp; 2. Incident Stabilization &nbsp; 3. Property Conservation</p>'
-    + '<p class="model-note">Benchmarks: Search and Rescue = All Clear · Fire Under Control = Fire Control · Loss Stopped = Loss Stopped.</p>'
-    + '<h4>Initial Radio Report — in order</h4>'
+    + '<p>Building \u00b7 Fire \u00b7 Occupancy \u00b7 Life Hazard \u00b7 Arrangement \u00b7 Resources</p>'
+    + '<h4>Initial Radio Report</h4>'
     + '<ol class="model-list">'
     + '<li>Clear alarm</li>'
-    + '<li>Unit designation / on the scene</li>'
-    + '<li>Building / area description</li>'
-    + '<li>Occupancy — size (large, medium, small), height (assumed 1 story unless reported otherwise)</li>'
-    + '<li>Obvious problem — Nothing showing (indicates checking) · Smoke showing (amount and location) · Working fire · Fully involved</li>'
-    + '<li>Action taken — assuming command, laying a line, attacking with…</li>'
-    + '<li>Declaration of Strategy — Offensive or Defensive</li>'
-    + '<li>Command confirmation with name</li>'
+    + '<li>Unit / on scene</li>'
+    + '<li>Building / area</li>'
+    + '<li>Occupancy \u2014 size, height</li>'
+    + '<li>Obvious problem \u2014 nothing showing \u00b7 smoke showing \u00b7 working fire \u00b7 fully involved</li>'
+    + '<li>Action taken</li>'
+    + '<li>Strategy \u2014 offensive / defensive</li>'
+    + '<li>Command + name</li>'
     + '</ol>'
     + '<h4>Continuation</h4>'
-    + '<p>Any immediate safety concerns · Accountability started (announce the initial accountability location) · Disposition of resources (hold / add / return) · IRIC in place.</p>'
-    + '<h4>Deployment of 3 &amp; 1</h4>'
-    + '<p>Deploy your resources to address your Incident Action Plan and achieve Tactical Priorities. Request more resources before you assign your tactical reserve.</p>';
+    + '<p>Safety \u00b7 Accountability \u00b7 Resources (hold / add / return) \u00b7 IRIC</p>'
+    + '<h4>Benchmarks</h4>'
+    + '<p>All Clear \u00b7 Fire Control \u00b7 Loss Stopped</p>';
   return card;
 }
 
@@ -1767,7 +1760,7 @@ function scenTile(sc, i, beats, onTap) {
   inner.appendChild(thumb);
   var txt = el('div');
   txt.appendChild(el('h3', null, sc.title));
-  txt.appendChild(el('p', 'sub', sc.sub + ' · ' + beats + ' beats'));
+  txt.appendChild(el('p', 'sub', sc.sub));
   inner.appendChild(txt);
   b.appendChild(inner);
   b.addEventListener('click', onTap);
@@ -1803,22 +1796,19 @@ function renderScenarios(root) {
   if (state.birdRun) { renderBirdRun(root); return; }
   if (state.scenRun) { renderScenarioRun(root); return; }
   var head = el('div', 'view-head animate-fade-in');
-  head.innerHTML = '<span class="kicker">Sets &amp; Reps</span><h2>Scenarios</h2>'
-    + '<p>First-arriving size-ups from the On Scene Report deck. Just options — no grading. '
-    + 'Make the calls, then read your run beside the model report in the debrief.</p>';
+  head.innerHTML = '<span class="kicker">Sets &amp; Reps</span><h2>Scenarios</h2>';
   root.appendChild(head);
   root.appendChild(modelCard());
 
-  root.appendChild(el('h2', 'sec-head', 'On-Scene Report Scenarios'));
-  var sub1 = el('p', 'sec-sub', SCENARIOS.length + ' scenes · played ' + store.games.scen.plays + ' time' + (store.games.scen.plays === 1 ? '' : 's'));
+  root.appendChild(el('h2', 'sec-head', 'On-Scene Reports'));
+  var sub1 = el('p', 'sec-sub', SCENARIOS.length + ' scenes');
   root.appendChild(sub1);
   SCENARIOS.forEach(function (sc, i) {
     root.appendChild(scenTile(sc, i, scenSteps(sc).length, function () { startScenRun(i); }));
   });
 
   root.appendChild(el('h2', 'sec-head', 'Bird Dogging'));
-  var sub2 = el('p', 'sec-sub', 'You are portable to Command, giving reports. Gallardo reps: read the aerial, place the truck, then call the fire from the arrival view, pick the hose, and work the benchmarks on the radio. '
-    + BIRD_DOGGING.length + ' reps · played ' + store.games.bird.plays + ' time' + (store.games.bird.plays === 1 ? '' : 's'));
+  var sub2 = el('p', 'sec-sub', BIRD_DOGGING.length + ' reps \u00b7 portable to Command');
   root.appendChild(sub2);
   BIRD_DOGGING.forEach(function (sc, i) {
     root.appendChild(scenTile(sc, i, birdSteps(sc).length, function () { startBirdRun(i); }));
@@ -1845,7 +1835,7 @@ function dispatchCard(root, sc) {
 }
 function logCard(root, run) {
   if (!run.log.length) return;
-  root.appendChild(el('h2', 'sec-head', 'Your log so far'));
+  root.appendChild(el('h2', 'sec-head', 'Log'));
   var card = el('div', 'card');
   run.log.forEach(function (entry, li) {
     var p = el('p', 'scen-log-line', (li + 1) + '. ' + entry.label + ' — ' + entry.pick);
@@ -1881,17 +1871,7 @@ function renderScenarioRun(root) {
 
   runHead(root, 'Scenarios', sc.title, run.pos, steps.length);
   dispatchCard(root, sc);
-  if (run.pos === 0) {
-    var nar = el('div', 'card call-narr');
-    nar.innerHTML = '<p></p>';
-    nar.querySelector('p').textContent = sc.arrival;
-    root.appendChild(nar);
-  }
   root.appendChild(el('h2', 'sec-head', step.label));
-  var qcard = el('div', 'card');
-  qcard.innerHTML = '<p style="margin:0"></p>';
-  qcard.querySelector('p').textContent = step.q;
-  root.appendChild(qcard);
   optButtons(root, step, function (opt) {
     scenLog(run, step.label, opt);
     run.pos++;
@@ -1932,24 +1912,21 @@ function renderScenarioReport(root) {
   var run = state.scenRun, sc = SCENARIOS[run.scen];
   if (!run.reported) { store.games.scen.plays++; saveStore(); run.reported = true; }
   var head = el('div', 'view-head animate-fade-in');
-  head.innerHTML = '<span class="kicker">Debrief</span><h2></h2>'
-    + '<p>Review, not a grade. Your picks on one side, the model traffic on the other.</p>';
-  head.querySelector('h2').textContent = sc.title + ' — debrief';
+  head.innerHTML = '<span class="kicker">Debrief</span><h2></h2>';
+  head.querySelector('h2').textContent = sc.title;
   root.appendChild(head);
   var img = document.createElement('img');
   img.className = 'scen-img';
   img.src = sc.image;
   img.alt = sc.imageAlt;
   root.appendChild(img);
-  debriefGrid(root, 'Your run',
+  debriefGrid(root, 'Yours',
     run.log.map(function (e) { return e.label + ' — ' + e.pick; }),
-    'Model traffic',
+    'Model',
     [
       { h: 'On-scene report', t: sc.modelReport },
       { h: 'Continuation', t: sc.modelContinuation }
     ]);
-  var foot = el('p', 'scen-debrief-foot', 'Model report written from the photo — deck gives the format, not answers.');
-  root.appendChild(foot);
   debriefCta(root, function () { startScenRun(run.scen); });
 }
 
@@ -2027,6 +2004,9 @@ function birdMap(root, sc, onPick) {
       wrap.appendChild(img);
       if (m.points) birdPointButtons(wrap, m.points, onPick);
       root.appendChild(wrap);
+      var legend = el('p', 'bird-legend');
+      legend.innerHTML = '<span class="hyd-dot hyd-red"></span><span class="hyd-dot hyd-yellow"></span> = hydrant';
+      root.appendChild(legend);
       if (m.caption) root.appendChild(el('p', 'bird-map-cap', m.caption));
     });
   } else {
@@ -2075,26 +2055,10 @@ function renderBirdRun(root) {
     disp.innerHTML = '<span class="call-dispatch-tag">DISPATCH</span><p></p>';
     disp.querySelector('p').textContent = sc.dispatch;
     root.appendChild(disp);
-    if (sc.mapNote) {
-      var note = el('div', 'card call-narr');
-      note.innerHTML = '<p></p>';
-      note.querySelector('p').textContent = sc.mapNote;
-      root.appendChild(note);
-    }
   } else {
     dispatchCard(root, sc);
-    if (run.pos === 1) {
-      var nar = el('div', 'card call-narr');
-      nar.innerHTML = '<p></p>';
-      nar.querySelector('p').textContent = sc.arrival;
-      root.appendChild(nar);
-    }
   }
   root.appendChild(el('h2', 'sec-head', step.label));
-  var qcard = el('div', 'card');
-  qcard.innerHTML = '<p style="margin:0"></p>';
-  qcard.querySelector('p').textContent = step.q;
-  root.appendChild(qcard);
   function pick(opt) {
     scenLog(run, step.label, opt);
     run.pos++;
@@ -2110,21 +2074,18 @@ function renderBirdReport(root) {
   var run = state.birdRun, sc = BIRD_DOGGING[run.scen];
   if (!run.reported) { store.games.bird.plays++; saveStore(); run.reported = true; }
   var head = el('div', 'view-head animate-fade-in');
-  head.innerHTML = '<span class="kicker">Debrief</span><h2></h2>'
-    + '<p>Review, not a grade. Your traffic on one side, the model traffic on the other.</p>';
-  head.querySelector('h2').textContent = sc.title + ' — debrief';
+  head.innerHTML = '<span class="kicker">Debrief</span><h2></h2>';
+  head.querySelector('h2').textContent = sc.title;
   root.appendChild(head);
   var img = document.createElement('img');
   img.className = 'scen-img';
   img.src = sc.image;
   img.alt = sc.imageAlt;
   root.appendChild(img);
-  debriefGrid(root, 'Your traffic',
+  debriefGrid(root, 'Yours',
     run.log.map(function (e) { return e.label + ' — ' + e.pick; }),
-    'Model traffic',
+    'Model',
     sc.modelTraffic.map(function (t) { return { t: t }; }));
-  var foot = el('p', 'scen-debrief-foot', 'Model traffic is authored from what is visible in the aerial and arrival view — the decks give the scenes, not answers. The colored dots on the Gallardo aerials are unlabeled in the deck.');
-  root.appendChild(foot);
   debriefCta(root, function () { startBirdRun(run.scen); });
 }
 function scopeLabel(sc) {

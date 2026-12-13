@@ -23,7 +23,7 @@ var SCENARIOS = [
   {
     id: 'house-roof', slide: 10,
     title: 'House — Fire Through the Roof',
-    sub: 'Deck slide 10 · 2-story house, flame through the upper roof',
+    sub: '2-story house, flame through the upper roof',
     dispatch: 'Engine 13 dispatched: reported house fire, smoke and flames visible.',
     arrival: 'You arrive first on Engine 13. A large 2-story stucco house with a tile roof and attached garage. Flame is through the roof at the upper level and heavy black smoke is pushing across the whole top of the house. A pickup sits in the driveway. Nobody is visible outside.',
     image: 'assets/scenarios/slide10-house-roof.jpg',
@@ -76,7 +76,7 @@ var SCENARIOS = [
   {
     id: 'apartment', slide: 11,
     title: 'Apartment — Fire First to Second Floor',
-    sub: 'Deck slide 11 · 2-story apartment, flame up the center-left',
+    sub: '2-story apartment, flame up the center-left',
     dispatch: 'Engine 13 dispatched: reported apartment fire.',
     arrival: 'You arrive first on Engine 13. A long 2-story stucco apartment building. Flame is coming out of a first-floor patio area and licking up past the second-floor window above it, with black smoke at the roofline. The rest of the building looks uninvolved. Nobody is visible outside.',
     image: 'assets/scenarios/slide11-apartment.jpg',
@@ -129,7 +129,7 @@ var SCENARIOS = [
   {
     id: 'highrise', slide: 15,
     title: 'High-Rise — Smoke Upper Floors',
-    sub: 'Deck slide 15 · High-rise, heavy smoke from the upper-left floors',
+    sub: 'High-rise, heavy smoke from the upper-left floors',
     dispatch: 'Engine 13 dispatched: reported high-rise fire, smoke from an upper floor.',
     arrival: 'You arrive first on Engine 13. A large multi-story downtown building, roughly ten stories, with a restaurant at street level. Heavy black smoke is pouring from the upper-left side of the building. No flame is visible from the street. The street and parking areas in front are clear.',
     image: 'assets/scenarios/slide15-highrise.jpg',
@@ -182,7 +182,7 @@ var SCENARIOS = [
   {
     id: 'strip-mall', slide: 45,
     title: 'Strip Mall — Center Storefront',
-    sub: 'Deck slide 45 · 1-story strip mall, heavy smoke from a center unit',
+    sub: '1-story strip mall, heavy smoke from a center unit',
     dispatch: 'Engine 13 dispatched: reported fire in a strip mall.',
     arrival: 'You arrive first on Engine 13. A 1-story strip mall with a blue metal roof — barber shop, a vacant unit, and a grocery among the storefronts. Heavy black smoke is boiling out of a center storefront and through the roof above it. Cars are parked in front of the other shops. Nobody is visible outside the fire unit.',
     image: 'assets/scenarios/slide45-strip-mall.jpg',
@@ -235,7 +235,7 @@ var SCENARIOS = [
   {
     id: 'chemical', slide: 19,
     title: 'Chemical Plant — Smoke, No Flame',
-    sub: 'Deck slide 19 · A.C.E. Chemical Co., greenish smoke, NFPA diamond',
+    sub: 'A.C.E. Chemical Co., greenish smoke, NFPA diamond',
     dispatch: 'Engine 13 dispatched: reported smoke from a chemical company.',
     arrival: 'You arrive first on Engine 13. A 1-story industrial building signed A.C.E. Chemical Co. Inc., with an NFPA diamond on the front wall. Greenish smoke is hanging over and behind the building. No flame is visible anywhere. Cars are parked in front. Nobody is visible outside.',
     image: 'assets/scenarios/slide19-chemical.jpg',
@@ -288,7 +288,7 @@ var SCENARIOS = [
   {
     id: 'nothing-showing', slide: 43,
     title: 'Commercial — Nothing Showing',
-    sub: 'Deck slide 43 · Large yellow commercial building, no smoke or flame',
+    sub: 'Large yellow commercial building, no smoke or flame',
     dispatch: 'Engine 13 dispatched: reported fire alarm / smoke inside a commercial building.',
     arrival: 'You arrive first on Engine 13. A large 1-story yellow commercial building with a domed roof section and a covered entrance. Cones are set out in the parking lot. There is no smoke and no flame visible anywhere from the front. The entrance door stands open.',
     image: 'assets/scenarios/slide43-nothing-showing.jpg',
@@ -341,7 +341,7 @@ var SCENARIOS = [
   {
     id: 'smoke-only-house', slide: 33,
     title: 'House — Smoke Only, No Flame',
-    sub: 'Deck slide 33 · Flat-roof house, smoke column behind the roof',
+    sub: 'Flat-roof house, smoke column behind the roof',
     dispatch: 'Engine 13 dispatched: reported house fire, smoke visible.',
     arrival: 'You arrive first on Engine 13. A 1-story flat-roof stucco house with two garage doors and cars in the driveway. A heavy column of dark smoke is rising from behind the roofline near the front entry. No flame is visible from the street. Nobody is visible outside.',
     image: 'assets/scenarios/slide33-smoke-only-house.jpg',
@@ -394,7 +394,7 @@ var SCENARIOS = [
   {
     id: 'church-basement', slide: 64,
     title: 'Church — Basement Fire',
-    sub: 'Deck slide 64 · Brick church, smoke at the basement entrance',
+    sub: 'Brick church, smoke at the basement entrance',
     dispatch: 'Engine 13 dispatched: reported basement fire in a church.',
     arrival: 'You arrive first on Engine 13. A large brick church with tall stained-glass windows and a tower. Dark smoke is pushing out of the below-grade basement entrance at the front of the building. No flame is visible from the street. Nobody is visible outside.',
     image: 'assets/scenarios/slide64-church-basement.jpg',
@@ -447,7 +447,7 @@ var SCENARIOS = [
   {
     id: 'dumpster-cylinders', slide: 59,
     title: 'Dumpster Fire — Gas Cylinders',
-    sub: 'Deck slide 59 · Dumpster fire surrounded by gas cylinders',
+    sub: 'Dumpster fire surrounded by gas cylinders',
     dispatch: 'Engine 13 dispatched: reported dumpster fire at an industrial yard.',
     arrival: 'You arrive first on Engine 13. A large blue dumpster is burning with flame and heavy black smoke. The deck caption says it started in the dumpster. Dozens of gas cylinders and large white tanks are stored all around it, some only a few feet from the fire. Nobody is visible in the yard.',
     image: 'assets/scenarios/slide59-dumpster-cylinders.jpg',
@@ -500,7 +500,7 @@ var SCENARIOS = [
   {
     id: 'manufactured-home', slide: 61,
     title: 'Manufactured Home — Window Fire',
-    sub: 'Deck slide 61 · Manufactured home, smoke and flame at the front window',
+    sub: 'Manufactured home, smoke and flame at the front window',
     dispatch: 'Engine 13 dispatched: reported manufactured home fire.',
     arrival: 'You arrive first on Engine 13. A single-wide manufactured home with a carport on the left and a fenced front yard. Heavy dark smoke is boiling out of a front window near the center of the home, with fire visible in the window. The rest of the home is smoke-stained but not yet showing flame. Nobody is visible outside.',
     image: 'assets/scenarios/slide61-manufactured-home.jpg',
@@ -553,7 +553,7 @@ var SCENARIOS = [
   {
     id: 'retail-roof-smoke', slide: 42,
     title: 'Retail — Smoke Through the Roof',
-    sub: 'Deck slide 42 · Large retail store, heavy smoke from the roof',
+    sub: 'Large retail store, heavy smoke from the roof',
     dispatch: 'Engine 13 dispatched: reported fire in a large retail store.',
     arrival: 'You arrive first on Engine 13. A large 1-story retail warehouse store with a big parking lot full of cars. Heavy black smoke is pouring through the roof over the front entrance area. No flame is visible from the lot. A few people are visible near the entrance and in the lot.',
     image: 'assets/scenarios/slide42-retail-roof-smoke.jpg',
@@ -606,8 +606,8 @@ var SCENARIOS = [
   {
     id: 'rosatis-kitchen', slide: 27,
     title: 'Rosati\u2019s Pizza — Kitchen Fire',
-    sub: 'Deck slide 27 · Night, commercial strip, light smoke over the roof',
-    dispatch: 'Dispatched as kitchen fire at Rosati\u2019s Pizza. (Deck caption, slide 27.)',
+    sub: 'Night, commercial strip, light smoke over the roof',
+    dispatch: 'Dispatched as kitchen fire at Rosati\u2019s Pizza.',
     arrival: 'You arrive first on Engine 13 at night. A 1-story commercial strip with a mostly empty parking lot. Light smoke is drifting over the roof above the restaurant unit. No flame is visible from the lot, and the storefronts are dark. Nobody is visible outside.',
     image: 'assets/scenarios/slide27-rosatis-kitchen.jpg',
     imageAlt: 'Night view of a 1-story commercial strip, light smoke drifting over the roof above a restaurant unit, empty parking lot.',
